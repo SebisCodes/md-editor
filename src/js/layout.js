@@ -1,14 +1,15 @@
 /**
  * The layout of the work area: the splitter between code and preview (dragged or moved with the
- * arrow keys, remembered), the views on narrow screens (code, preview, side panel), the tabs of
- * the side panel (Insert, Pictures, Outline), and the close buttons of the dialogs.
+ * arrow keys, remembered), the views on narrow screens (code, preview, side panel), the side panel
+ * (a drawer on the desktop, closed at the start) and its tabs (Insert, Pictures, Outline), and the
+ * close buttons of the dialogs.
  */
 
 import { state, ui, getElement, getElements, getClamped } from './state.js?v=2';
 import { openDialog } from './dialogs.js?v=5';
-import { saveToStorage } from './storage.js?v=3';
-import { syncScroll } from './code-view.js?v=3';
-import { renderPictures } from './pictures-panel.js?v=3';
+import { saveToStorage } from './storage.js?v=4';
+import { syncScroll } from './code-view.js?v=4';
+import { renderPictures } from './pictures-panel.js?v=4';
 
 /** The smallest and largest share of the width the code takes. */
 const MIN_SPLIT = 0.15;
@@ -50,7 +51,7 @@ export function startLayout() {
 function startSplitDrag(event) {
     splitter.setPointerCapture(event.pointerId);
     const box = ui.work.getBoundingClientRect();
-    const available = box.width - getElement('.inspector').offsetWidth - splitter.offsetWidth;
+    const available = box.width - splitter.offsetWidth;
     /**
      * Follows the pointer.
      * @param {PointerEvent} moveEvent - the movement.
@@ -78,12 +79,50 @@ export function showPane(pane) {
 }
 
 /**
- * Connects the view buttons of narrow screens and the tabs of the side panel.
+ * Opens or closes the side panel's drawer.
+ * @param {boolean} isOpen - true to open it.
+ * @returns {void}
+ */
+export function showSidePanel(isOpen) {
+    ui.work.dataset.panel = isOpen ? 'open' : 'closed';
+    getElement('#btn-panel').setAttribute('aria-expanded', String(isOpen));
+}
+
+/**
+ * Closes the side panel's drawer with Escape inside it and puts the focus on its button.
+ * @param {KeyboardEvent} event - the key in the side panel.
+ * @returns {void}
+ */
+function closeSidePanelOnEscape(event) {
+    if (event.key !== 'Escape' || ui.work.dataset.panel !== 'open' || event.target.closest('dialog')) return;
+    showSidePanel(false);
+    getElement('#btn-panel').focus();
+}
+
+/**
+ * Connects the view buttons of narrow screens, the side panel's button, the tabs of the side
+ * panel and the drawer's place below the preview's bar.
  * @returns {void}
  */
 export function startPanelTabs() {
     getElements('[data-pane]').forEach(button => button.addEventListener('click', () => showPane(button.dataset.pane)));
     getElements('[data-itab]').forEach(button => button.addEventListener('click', () => showPanelTab(button)));
+    showSidePanel(false);
+    getElement('#btn-panel').addEventListener('click', () => showSidePanel(ui.work.dataset.panel !== 'open'));
+    getElement('#side-panel').addEventListener('keydown', closeSidePanelOnEscape);
+    watchPreviewBarHeight();
+}
+
+/**
+ * Keeps the height of the preview's bar as --preview-bar on the work area: the side panel's
+ * drawer starts below the bar, so the bar's controls stay in view and usable while it is open.
+ * The bar is taller when its controls wrap (narrow work area, long labels of a language).
+ * @returns {void}
+ */
+function watchPreviewBarHeight() {
+    const bar = getElement('.draw-pane > .pane-header');
+    const observer = new ResizeObserver(() => ui.work.style.setProperty('--preview-bar', bar.offsetHeight + 'px'));
+    observer.observe(bar);
 }
 
 /**

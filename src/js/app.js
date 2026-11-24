@@ -12,7 +12,7 @@
  *   1. the interface language (the AI prompt stays English) and the line wrap of the code;
  *   2. connect the areas: code view, storage, preview, editing and moving pictures on the
  *      page, problems, typing, insert, pictures, outline, documents, opening files, keyboard,
- *      layout, Export and the dialogs;
+ *      layout, Export, the dialogs and the controls of template placeholders;
  *   3. take the stored settings and open the last document (or the welcome example);
  *   4. read its pictures, render it and make the first undo step;
  *   5. start the AI Assistant, the WebMCP tools, the AI status, "Open in another editor" and
@@ -23,39 +23,43 @@
  * the same module instances: every module imports them with the same ?v=.
  */
 
-import { createI18n } from './i18n.js?v=24';
+import { createI18n } from './i18n.js?v=25';
 import { createWrap } from './wrap.js?v=5';
 import { store } from './files.js?v=10';
 import { assets } from './assets.js?v=6';
-import { createSync, VIEWER } from './sync.js?v=23';
-import { createAiStatus } from './aistatus.js?v=8';
+import { createSync, VIEWER } from './sync.js?v=24';
+import { createAiStatus } from './aistatus.js?v=9';
 import './export-menu.js?v=6';
-import { startConvert } from './convert-to.js?v=14';
+import { startConvert } from './convert-to.js?v=15';
 import { START } from './samples.js?v=3';
-import { createAi } from './ai.js?v=9';
+import { createAi } from './ai.js?v=10';
 import { createMcp } from './mcp.js?v=4';
 import { state, areas, ui, PREFIX, EDITOR, STORAGE_FULL, showToast, translate } from './state.js?v=2';
-import { getSettings, startStorageSync } from './storage.js?v=3';
-import { setCode, addHistoryStep, undo, redo } from './history.js?v=3';
-import { renderCode, syncScroll, showCodePosition, startCodeView } from './code-view.js?v=3';
-import { renderPreview, showTextSize, startPreview } from './preview.js?v=3';
-import { startInplaceEditing } from './inplace.js?v=3';
-import { startPictureMove } from './picture-move.js?v=3';
-import { startProblems } from './problems.js?v=3';
-import { startCodeInput } from './code-input.js?v=3';
-import { renderInsert, startInsertPanel } from './insert-panel.js?v=3';
-import { startPicturesPanel } from './pictures-panel.js?v=3';
-import { startPictureStorage } from './pictures.js?v=3';
-import { startOutline } from './outline.js?v=3';
-import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=3';
-import { startFileImport } from './file-import.js?v=3';
-import { startKeyboard } from './keyboard.js?v=3';
-import { showSplit, startLayout, startPanelTabs, startDialogs } from './layout.js?v=3';
-import { startExportDialog } from './export-dialog.js?v=3';
-import { receiveDocument, importExternalDocument } from './incoming.js?v=3';
+import { getSettings, startStorageSync } from './storage.js?v=4';
+import { setCode, addHistoryStep, undo, redo } from './history.js?v=4';
+import { renderCode, syncScroll, showCodePosition, startCodeView } from './code-view.js?v=4';
+import { renderPreview, showTextSize, startPreview } from './preview.js?v=4';
+import { startInplaceEditing } from './inplace.js?v=4';
+import { startPictureMove } from './picture-move.js?v=4';
+import { startProblems } from './problems.js?v=4';
+import { startCodeInput } from './code-input.js?v=4';
+import { renderInsert, startInsertPanel } from './insert-panel.js?v=4';
+import { startPicturesPanel } from './pictures-panel.js?v=4';
+import { startPictureStorage } from './pictures.js?v=4';
+import { startOutline } from './outline.js?v=4';
+import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=4';
+import { startFileImport } from './file-import.js?v=4';
+import { startKeyboard } from './keyboard.js?v=4';
+import { showSplit, startLayout, startPanelTabs, startDialogs } from './layout.js?v=4';
+import { startExportDialog, openPrintDialog } from './export-dialog.js?v=4';
+import { startTemplateControls, updateTemplateView } from './template-panel.js?v=1';
+import { createTemplateExamples } from './template-examples.js?v=2';
+import { getPlainText } from './markdown.js?v=9';
+import { getExportPage } from './preview-views.js?v=1';
+import { receiveDocument, importExternalDocument } from './incoming.js?v=4';
 import {
     getPromptState, getProblemList, getOutlineList, getFileList, openFileByName, createFile, addMarkdown, updateText, showAgentLine,
-} from './agent-api.js?v=3';
+} from './agent-api.js?v=4';
 
 startEditor();
 
@@ -109,6 +113,7 @@ function connectAreas() {
     startPanelTabs();
     startExportDialog();
     startDialogs();
+    startTemplateControls();
     startPictureStorage(VIEWER);
 }
 
@@ -176,6 +181,8 @@ function startAiAndSync() {
         getRemote: () => areas.sync?.getAiSettings() || null,
         fetchKey: () => (areas.sync ? areas.sync.fetchKey() : Promise.resolve(null)),
         hasValidKey: () => !!areas.sync?.hasValidKey(),
+        handleAiClick: openEditorDialog => (areas.sync ? areas.sync.handleAiClick(openEditorDialog) : openEditorDialog()),
+        getKeyDecline: () => areas.sync?.getKeyDecline() || '',
     });
     const agent = createMcp({
         onUse: () => areas.aiStatus.addDelivery('agent'),
@@ -214,6 +221,8 @@ function createSyncEditor() {
         hookFor: id => store.getEntry(id)?.hook || null,
         setHookFor: (id, hook) => { try { store.setEntryFields(id, { hook }); } catch (e) { showToast(STORAGE_FULL); } },
         onAi: () => areas.ai?.updateRemote(),
+        parseTemplate: message => createTemplateExamples(message),
+        onTemplate: updateTemplateView,
     };
 }
 
@@ -225,6 +234,6 @@ function createSyncEditor() {
 function createTestHook() {
     return {
         state, store, assets, setCode, undo, redo, renderPreview, receive: receiveDocument, revealInCode: showCodePosition,
-        sync: () => areas.sync,
+        sync: () => areas.sync, print: openPrintDialog, templateText: () => getPlainText(getExportPage(ui.doc)),
     };
 }

@@ -2,7 +2,8 @@
  * The Export dialog and the buttons that save the document: Markdown, one HTML file (styles,
  * math fonts and pictures inside), PDF through the print dialog, plain text, the .md with its
  * pictures as ZIP, or all of it as one ZIP; copy, download and Ctrl+S. Whether a PDF and the HTML
- * file apply page breaks is remembered in this browser (on at first).
+ * file apply page breaks is remembered in this browser (on at first). With template placeholders
+ * every export is made of the template as written; print follows the view shown and names it.
  */
 
 import { state, areas, ui, PREFIX, getElement, showToast } from './state.js?v=2';
@@ -10,10 +11,11 @@ import { openDialog } from './dialogs.js?v=5';
 import { createZip } from './zip.js?v=4';
 import { saveFile, getSafeName } from './util.js?v=3';
 import { getDataUrlBytes } from './assets.js?v=6';
-import { getPlainText } from './markdown.js?v=8';
-import { getStandaloneHtml, showPrintDialog } from './export.js?v=5';
-import { renderPreview } from './preview.js?v=3';
-import { stopTextEdit } from './inplace.js?v=3';
+import { getPlainText } from './markdown.js?v=9';
+import { getStandaloneHtml, showPrintDialog } from './export.js?v=6';
+import { renderPreview } from './preview.js?v=4';
+import { getExportPage, getViewTitle } from './preview-views.js?v=1';
+import { stopTextEdit } from './inplace.js?v=4';
 
 /** The localStorage key of the page-break choice: "0" for off. */
 const BREAKS_KEY = PREFIX + '.pagebreaks';
@@ -64,7 +66,7 @@ function updateExportPreview() {
     if (format === 'pdf') { infoField.textContent = ''; return; }
     if (format === 'mdzip') { showZipContents(); return; }
     if (format === 'html') { showHtmlExport(); return; }
-    const text = format === 'md' ? state.code : getPlainText(ui.doc);
+    const text = format === 'md' ? state.code : getPlainText(getExportPage(ui.doc));
     textField.value = text;
     infoField.textContent = `${new Blob([text]).size.toLocaleString('en')} bytes`;
 }
@@ -94,7 +96,7 @@ function showHtmlExport() {
  * @returns {Promise<string>} the HTML file.
  */
 function getHtmlFile() {
-    return getStandaloneHtml(ui.doc, state.name, isBreaksOn());
+    return getStandaloneHtml(getExportPage(ui.doc), state.name, isBreaksOn());
 }
 
 /**
@@ -106,14 +108,15 @@ function createMarkdownZip() {
 }
 
 /**
- * Opens the print dialog with the document (for a PDF): text being edited on the page goes into
- * the code first, the preview is rendered anew.
+ * Opens the print dialog with the document as the preview shows it (for a PDF): text being edited
+ * on the page goes into the code first, the preview is rendered anew; the title names the view of
+ * a template.
  * @returns {void}
  */
 export function openPrintDialog() {
     stopTextEdit(true);
     renderPreview();
-    showPrintDialog(ui.doc, state.name, isBreaksOn());
+    showPrintDialog(ui.doc, getViewTitle(state.name), isBreaksOn());
 }
 
 /**
@@ -165,7 +168,7 @@ async function saveAllFormatsAsZip() {
             { name: `${name}.md`, data: state.code },
             ...Object.entries(state.assets).map(([pictureName, dataUrl]) => ({ name: pictureName, data: getDataUrlBytes(dataUrl) })),
             { name: `${name}.html`, data: await getHtmlFile() },
-            { name: `${name}.txt`, data: getPlainText(ui.doc) },
+            { name: `${name}.txt`, data: getPlainText(getExportPage(ui.doc)) },
         ]);
         saveFile(zip, `${name}-all.zip`);
         showToast('ZIP downloaded: .md, pictures, HTML and text');

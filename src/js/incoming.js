@@ -4,13 +4,13 @@
  */
 
 import { state, ui, AI_DOCUMENT, showToast } from './state.js?v=2';
-import { VIEWER } from './sync.js?v=23';
+import { VIEWER } from './sync.js?v=24';
 import { store } from './files.js?v=10';
 import { assets } from './assets.js?v=6';
-import { setCode } from './history.js?v=3';
-import { renderPreview } from './preview.js?v=3';
-import { openDocument, createDocument } from './documents.js?v=3';
-import { stopTextEdit } from './inplace.js?v=3';
+import { setCode } from './history.js?v=4';
+import { renderPreview } from './preview.js?v=4';
+import { openDocument, createDocument } from './documents.js?v=4';
+import { stopTextEdit } from './inplace.js?v=4';
 
 /**
  * Which document a link or an agent means.

@@ -16,21 +16,25 @@
  * rules then map that content back to the lines of the code (paragraphs, headings, list items,
  * quotes, table cells). Every mapped run is checked against the code before it is offered.
  *
- * The core rules that map the tokens to the code are in markdown-places.js.
+ * The core rules that map the tokens to the code are in markdown-places.js; the rules of template
+ * placeholders (?template=) are in markdown-template.js.
  */
 
 import { escapeHtml } from './util.js?v=3';
 import { parseInlineMath, parseMathBlock, renderMathHolder } from './markdown-math.js?v=2';
-import { addTaskBoxes, addCodePlaces } from './markdown-places.js?v=2';
+import { addTaskBoxes, addCodePlaces } from './markdown-places.js?v=3';
+import { addTemplateRules } from './markdown-template.js?v=1';
 
 /** How many characters newlines and autolinks may take off the end of pending text. */
 const PENDING_TRIM_LIMIT = 12;
 
 /**
  * Creates the parser with the patches and rules described in the header.
+ * @param {?import('./template-tags.js').TemplateSyntax} [templateSyntax=null] - the syntax of template
+ *     placeholders, which the parser then reads as tags (markdown-template.js); null for plain Markdown.
  * @returns {object} the markdown-it instance.
  */
-export function createParser() {
+export function createParser(templateSyntax = null) {
     const parser = window.markdownit({ html: true, linkify: true, typographer: false });
     if (window.markdownitFootnote) parser.use(window.markdownitFootnote);
     // Escapes stay separate tokens, so text can be mapped back to the code.
@@ -43,6 +47,7 @@ export function createParser() {
     parser.core.ruler.push('md_tasks', addTaskBoxes);
     parser.core.ruler.push('md_places', addCodePlaces);
     addRendererRules(parser);
+    if (templateSyntax) addTemplateRules(parser, templateSyntax);
     return parser;
 }
 

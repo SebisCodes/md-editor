@@ -1,6 +1,7 @@
 /**
- * The preview: the document rendered as a readable page (markdown.js), its text size, the frame
- * on the block of the code's cursor, and clicks on the page.
+ * The preview: the document rendered as a readable page (markdown.js; with a template syntax the
+ * view chosen, preview-views.js), its text size, the frame on the block of the code's cursor, and
+ * clicks on the page.
  *
  * A click on the page puts the code's cursor on the block that was clicked; a click on a check
  * box ticks the task in the code; Ctrl+click (Cmd+click) follows a link: #anchors in the
@@ -9,16 +10,19 @@
  */
 
 import { state, areas, ui, NARROW_SCREEN, getElement, getElements, showToast, translate, getClamped } from './state.js?v=2';
-import { render } from './markdown.js?v=8';
+import { renderDocument } from './preview-views.js?v=1';
+import { renderTemplateControls } from './template-panel.js?v=1';
 import { escapeHtml } from './util.js?v=3';
-import { setCode, addPendingHistoryStep } from './history.js?v=3';
-import { renderCode, showCodePosition } from './code-view.js?v=3';
-import { renderProblems } from './problems.js?v=3';
-import { renderPictures } from './pictures-panel.js?v=3';
-import { renderOutline } from './outline.js?v=3';
-import { saveToStorage } from './storage.js?v=3';
-import { showPane } from './layout.js?v=3';
-import { isTextEditOpen } from './inplace.js?v=3';
+import { setCode, addPendingHistoryStep } from './history.js?v=4';
+import { renderCode, showCodePosition } from './code-view.js?v=4';
+import { renderProblems } from './problems.js?v=4';
+import { renderPictures } from './pictures-panel.js?v=4';
+import { renderOutline } from './outline.js?v=4';
+import { saveToStorage } from './storage.js?v=4';
+import { showPane } from './layout.js?v=4';
+import { isTextEditOpen } from './inplace.js?v=4';
+
+export { TEMPLATE_SYNTAX } from './preview-views.js?v=1';
 
 /** How long the preview waits after typing before it renders, in milliseconds. */
 export const RENDER_DELAY = 220;
@@ -53,7 +57,8 @@ export function startRenderSoon(delay = RENDER_DELAY) {
 
 /**
  * Renders the code as the page of the preview (keeping its scroll position) and draws what
- * depends on it: problems, code view, pictures, outline and the frame of the cursor's block.
+ * depends on it: problems, code view, pictures, outline, the controls of template placeholders
+ * and the frame of the cursor's block.
  * @returns {void}
  */
 export function renderPreview() {
@@ -70,6 +75,7 @@ export function renderPreview() {
     renderCode();
     if (!ui.pictures.hidden) renderPictures();
     renderOutline();
+    renderTemplateControls();
     showSourceMark({ scroll: false });
 }
 
@@ -79,7 +85,7 @@ export function renderPreview() {
  */
 function getRenderResult() {
     try {
-        return render(state.code, { assets: state.assets });
+        return renderDocument(state.code, state.assets);
     } catch (e) {
         console.error(e);
         const root = document.createElement('div');

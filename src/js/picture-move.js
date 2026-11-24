@@ -17,9 +17,9 @@
  */
 
 import { state, ui, CHANGED_MEANWHILE, showToast } from './state.js?v=2';
-import { setCode, addPendingHistoryStep } from './history.js?v=3';
-import { showCodePosition } from './code-view.js?v=3';
-import { isTextEditing, stopTextEdit } from './inplace.js?v=3';
+import { setCode, addPendingHistoryStep } from './history.js?v=4';
+import { showCodePosition } from './code-view.js?v=4';
+import { isTextEditing, stopTextEdit } from './inplace.js?v=4';
 import { getPictureRange, isLinkedPicture, getCutRange, getMovedCode } from './picture-code.js?v=2';
 import { PICTURES, startDropLine, hideDropLine, showDropLine, findDropTarget } from './picture-drop.js?v=3';
 

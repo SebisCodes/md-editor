@@ -3,8 +3,11 @@
  * check boxes for task lists, and the places in the code of blocks, table cells, editable text,
  * links, code, pictures and math, with the ids of headings for #anchors and the outline. The
  * inline content of each block is mapped back to the lines of the code (paragraphs, headings,
- * list items, quotes, table cells); every mapped run is checked against the code.
+ * list items, quotes, table cells); every mapped run is checked against the code and holds no
+ * template tag (markdown-template.js).
  */
+
+import { hasTemplateTagIn } from './markdown-template.js?v=1';
 
 /** The prefix of the ids of headings and of ids in raw HTML. */
 export const ID_PREFIX = 'md-';
@@ -212,10 +215,10 @@ function addInlinePlace(child, token, offsetOf, env) {
     if (child._src !== token.content) return;
     if (child.type === 'text' && child._ps != null) {
         const at = offsetOf(child._ps);
-        if (at != null && code.slice(at, at + child.content.length) === child.content) child.abs = at;
+        if (at != null && code.slice(at, at + child.content.length) === child.content && !hasTemplateTagIn(env, at, at + child.content.length)) child.abs = at;
     } else if (child.type === 'text_special' && child.info === 'escape' && child._s != null) {
         const at = offsetOf(child._s);
-        if (at != null && code.slice(at, at + child.markup.length) === child.markup) child.abs = at;
+        if (at != null && code.slice(at, at + child.markup.length) === child.markup && !hasTemplateTagIn(env, at, at + child.markup.length)) child.abs = at;
     }
     if (child._s != null && child.type !== 'text') {
         const at = offsetOf(child._s);
@@ -239,7 +242,7 @@ function addInlinePlace(child, token, offsetOf, env) {
  * @returns {void}
  */
 function addHeading(open, token, env, usedSlugs) {
-    const title = token.children.filter(child => child.type === 'text' || child.type === 'code_inline' || child.type === 'text_special').map(child => child.content).join('').trim();
+    const title = token.children.filter(child => /^(text|code_inline|text_special|template_tag)$/.test(child.type)).map(child => child.content).join('').trim();
     let slug = getSlug(title) || DEFAULT_SLUG;
     const count = usedSlugs.get(slug) || 0;
     usedSlugs.set(slug, count + 1);

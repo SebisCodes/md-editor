@@ -8,12 +8,14 @@
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
 import { escapeHtml, saveFile } from './util.js?v=3';
 import { getDataUrlBytes } from './assets.js?v=6';
-import { getAssetName, isOutsideAddress } from './markdown.js?v=8';
-import { showCodePosition } from './code-view.js?v=3';
-import { showPane } from './layout.js?v=3';
-import { addSnippet } from './code-edit.js?v=3';
-import { addPicture, renamePicture, removePicture } from './pictures.js?v=3';
-import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=3';
+import { getAssetName, isOutsideAddress } from './markdown.js?v=9';
+import { showCodePosition } from './code-view.js?v=4';
+import { showPane } from './layout.js?v=4';
+import { addSnippet } from './code-edit.js?v=4';
+import { addPicture, renamePicture, removePicture } from './pictures.js?v=4';
+import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=4';
+import { hasTemplatePlaceholder } from './template-tags.js?v=2';
+import { TEMPLATE_SYNTAX } from './preview.js?v=4';
 
 const KILOBYTE = 1024;
 const MEGABYTE = 1024 * 1024;
@@ -41,7 +43,7 @@ export function renderPictures() {
     const box = ui.pictures;
     const pictures = Object.entries(state.assets);
     const references = getPictureReferences(state.code);
-    const missing = [...new Set(references.filter(reference => reference.name && !isOutsideAddress(reference.name) && !getAssetName(state.assets, reference.name)).map(reference => reference.shown))];
+    const missing = [...new Set(references.filter(isMissingReference).map(reference => reference.shown))];
     const total = pictures.reduce((sum, [, dataUrl]) => sum + getDataUrlBytes(dataUrl).length, 0);
     box.innerHTML = `
         <div class="picture-header"><button type="button" class="button primary" id="pic-add">Add pictures…</button>
@@ -50,6 +52,18 @@ export function renderPictures() {
         ${missing.length ? `<div class="missing-pictures"><h3>Missing in this document</h3><ul>${missing.map(renderMissingItem).join('')}</ul></div>` : ''}
         <ul class="picture-gallery">${pictures.map(([name, dataUrl]) => renderPictureCard(name, dataUrl, references)).join('')}</ul>`;
     showPictureSizes(box);
+}
+
+/**
+ * Tells whether a picture the code asks for is missing in the document. With a template syntax a
+ * name that holds a placeholder is filled in later and counts as there.
+ * @param {import('./picture-refs.js').PictureReference} reference - the picture the code asks for.
+ * @returns {boolean} true when the picture is missing.
+ */
+function isMissingReference(reference) {
+    if (!reference.name || isOutsideAddress(reference.name)) return false;
+    if (TEMPLATE_SYNTAX && hasTemplatePlaceholder(reference.name)) return false;
+    return !getAssetName(state.assets, reference.name);
 }
 
 /**

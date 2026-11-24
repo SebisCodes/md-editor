@@ -10,12 +10,12 @@ import { state, areas, showToast } from './state.js?v=2';
 import { store } from './files.js?v=10';
 import { assets, getFreeName, readAsDataUrl } from './assets.js?v=6';
 import { openConfirmation } from './dialogs.js?v=5';
-import { getAssetName } from './markdown.js?v=8';
-import { setCode } from './history.js?v=3';
-import { renderPreview } from './preview.js?v=3';
-import { renderPictures } from './pictures-panel.js?v=3';
-import { addSnippet } from './code-edit.js?v=3';
-import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=3';
+import { getAssetName } from './markdown.js?v=9';
+import { setCode } from './history.js?v=4';
+import { renderPreview } from './preview.js?v=4';
+import { renderPictures } from './pictures-panel.js?v=4';
+import { addSnippet } from './code-edit.js?v=4';
+import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=4';
 
 /** The types a picture of the document can have. */
 const PICTURE_TYPES = /^(image\/(png|jpeg|gif|webp|svg\+xml)|application\/pdf)$/;

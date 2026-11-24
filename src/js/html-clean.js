@@ -2,12 +2,14 @@
  * Cleaning of the raw HTML in a Markdown document before it reaches the page: no scripts,
  * styles, frames, forms, objects, SVG or MathML, no on… attributes and no javascript: or data:
  * links. Unknown elements are unwrapped, only known attributes stay, inline styles lose
- * positioning and outside resources other than https pictures. Ids get the prefix "md-", so
+ * positioning, outside resources other than https pictures and every url() that holds a template
+ * placeholder ({{…}} or <<…>>, filled in later). Ids get the prefix "md-", so
  * they never clash with the editor's own. The attributes data-md-* belong to the renderer
  * (markdown-parser.js renames them in raw HTML before the cleaning).
  */
 
-import { ID_PREFIX } from './markdown-places.js?v=2';
+import { ID_PREFIX } from './markdown-places.js?v=3';
+import { hasTemplatePlaceholder } from './template-tags.js?v=2';
 
 const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
 const COMMENT_NODE = 8;
@@ -23,6 +25,8 @@ const ALLOW = new Set(['a', 'abbr', 'address', 'article', 'aside', 'b', 'bdi', '
     'h5', 'h6', 'header', 'hgroup', 'hr', 'i', 'img', 'input', 'ins', 'kbd', 'li', 'main', 'mark', 'nav', 'ol', 'p', 'pre', 'q', 'rp', 'rt',
     'ruby', 's', 'samp', 'section', 'small', 'span', 'strike', 'strong', 'sub', 'summary', 'sup', 'table', 'tbody', 'td', 'tfoot', 'th',
     'thead', 'time', 'tr', 'tt', 'u', 'ul', 'var', 'wbr']);
+/** url(…) in CSS: the address in double quotes, in single quotes, or without quotes. */
+const CSS_URL = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]*))\s*\)/gi;
 /** Attributes kept, besides aria-* and the renderer's data-md-*. */
 const ATTRIBUTES = new Set(['id', 'class', 'title', 'lang', 'dir', 'style', 'role', 'href', 'name', 'src', 'alt', 'width', 'height', 'align',
     'valign', 'colspan', 'rowspan', 'scope', 'start', 'type', 'reversed', 'value', 'open', 'checked', 'disabled', 'cite', 'datetime', 'span',
@@ -57,7 +61,10 @@ function getSafeStyle(style) {
 
 /**
  * Returns whether one declaration of an inline style may stay: it has a property, does not
- * position or bind anything, runs no script and loads no outside resource other than https pictures.
+ * position or bind anything, runs no script and loads only https and data: pictures at addresses
+ * free of template placeholders; every url() reads as one address, the declaration holds no CSS
+ * escape (which could spell url or a scheme) and no image function that takes an address as a
+ * string (image-set, cross-fade, src).
  * @param {string} declaration - one "property: value" declaration.
  * @returns {boolean} true when it may stay.
  */
@@ -65,8 +72,12 @@ function isSafeDeclaration(declaration) {
     const property = declaration.split(':')[0].trim().toLowerCase();
     if (!property) return false;
     if (/^(position|behavior|-moz-binding|z-index)$/.test(property)) return false;
-    if (/expression\s*\(|javascript:|@import/i.test(declaration)) return false;
-    for (const match of declaration.matchAll(/url\s*\(\s*(['"]?)([^'")]*)\1\s*\)/gi)) if (!/^(https:|data:image\/)/i.test(match[2].trim())) return false;
+    if (/expression\s*\(|javascript:|@import|image-set\s*\(|cross-fade\s*\(|\bsrc\s*\(/i.test(declaration)) return false;
+    if (declaration.includes('\\')) return false;
+    if (/url\s*\(/i.test(declaration) && hasTemplatePlaceholder(declaration)) return false;
+    const urls = [...declaration.matchAll(CSS_URL)];
+    if (urls.length !== (declaration.match(/url\s*\(/gi) || []).length) return false;
+    for (const match of urls) if (!/^(https:|data:image\/)/i.test((match[1] ?? match[2] ?? match[3]).trim())) return false;
     return true;
 }
 

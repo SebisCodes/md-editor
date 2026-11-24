@@ -41,9 +41,21 @@ such as `*` or `_` are escaped so they stay text. Each edit is one step for Undo
 A click on math, a picture or code jumps to its place in the code instead. **Ctrl+click**
 follows a link. A check box of a task list ticks the task in the code.
 
-The right side panel has **Insert**, **Pictures** and **Outline**. **Insert > New page**
-sets a page break for printing and PDF; the preview shows it as a dashed line. In
-**Export**, "Apply page breaks" turns them off for a PDF.
+The side panel has **Insert**, **Pictures** and **Outline**. The button at the top right of the
+work area opens it over the preview and closes it again (Escape too); it is closed when the
+editor opens. On a phone it is the view **Edit**. **Insert > New page** sets a page break for
+printing and PDF; the preview shows it as a dashed line. In **Export**, "Apply page breaks"
+turns them off for a PDF.
+
+## Templates with placeholders
+
+A website that edits templates opens the editor with `?template=mustache` or `?template=angle`.
+The preview then shows the document filled with the website's examples; **Template** in the
+preview's bar shows the placeholders as written, **Examples** brings the examples back. A
+placeholder without an example shows its label in brackets. The **Placeholders** box below the
+code lists them: a click puts one at the cursor, a section around the selected text. Text that
+comes from an example cannot be edited in the preview. Saving, downloading and exporting the code
+keep the placeholders; print follows the view shown.
 
 ## Your documents
 
@@ -107,7 +119,9 @@ document appears in your editor. **Undo** takes every change back. The links loo
 A tab opened with such a link hands the document to the editor tab you used last. You can
 also paste the AI's whole answer into the editor (Ctrl+V outside the code); links that a
 terminal broke over several lines are joined. When the editor is embedded in another
-website, links cannot reach it, so paste the answer there.
+website, links cannot reach it, so paste the answer there. A website that embeds the
+editor may give its own instructions for how the AI answers, or show its own AI dialog
+when you press the button; the dialog names the website and shows its instructions.
 
 **Browser agents (WebMCP):** in browsers that offer WebMCP, the page registers tools for AI
 agents that run in the page itself: `get_document`, `get_problems`, `list_sections`,

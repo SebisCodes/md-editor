@@ -6,12 +6,13 @@
 
 import { state, areas, ui, AI_DOCUMENT } from './state.js?v=2';
 import { store } from './files.js?v=10';
-import { setCode } from './history.js?v=3';
-import { showCodePosition } from './code-view.js?v=3';
-import { showSourceMark } from './preview.js?v=3';
+import { setCode } from './history.js?v=4';
+import { showCodePosition } from './code-view.js?v=4';
+import { showSourceMark } from './preview.js?v=4';
 import { getLineIndex, getLinePosition } from './text-position.js?v=2';
-import { openDocument, createDocument } from './documents.js?v=3';
-import { getAppendedCode } from './incoming.js?v=3';
+import { openDocument, createDocument } from './documents.js?v=4';
+import { getAppendedCode } from './incoming.js?v=4';
+import { getCodeOutline } from './preview-views.js?v=1';
 
 /**
  * Returns the document for the AI prompt and the agent.
@@ -40,7 +41,7 @@ export function getProblemList() {
  * @returns {Array<{level: number, title: string, pos: number, id: string, line: number}>} the headings, line 1-based.
  */
 export function getOutlineList() {
-    return (state.result?.outline || []).map(entry => ({ ...entry, line: getLineIndex(entry.pos) + 1 }));
+    return getCodeOutline().map(entry => ({ ...entry, line: getLineIndex(entry.pos) + 1 }));
 }
 
 /**
@@ -85,7 +86,7 @@ export function addMarkdown(text, where) {
     if (where === 'cursor') { const at = ui.ta.selectionStart; code = state.code.slice(0, at) + text + state.code.slice(at); }
     else if (where === 'end') code = getAppendedCode(state.code, text);
     else {
-        const heading = (state.result?.outline || []).find(entry => entry.title.trim().toLowerCase() === where.trim().toLowerCase());
+        const heading = getCodeOutline().find(entry => entry.title.trim().toLowerCase() === where.trim().toLowerCase());
         if (!heading) return false;
         const lineBreak = state.code.indexOf('\n', heading.pos);
         const at = lineBreak < 0 ? state.code.length : lineBreak + 1;

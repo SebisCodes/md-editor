@@ -5,9 +5,9 @@
 
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
 import { escapeHtml } from './util.js?v=3';
-import { showCodePosition } from './code-view.js?v=3';
-import { moveToAnchor } from './preview.js?v=3';
-import { showPane } from './layout.js?v=3';
+import { showCodePosition } from './code-view.js?v=4';
+import { moveToAnchor } from './preview.js?v=4';
+import { showPane } from './layout.js?v=4';
 
 /**
  * Draws the headings of the document, or a hint when it has none.

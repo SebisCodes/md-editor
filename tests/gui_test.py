@@ -75,6 +75,21 @@ def set_caret_after(page, text):
     page.evaluate('t => { const a = document.querySelector("#code"); const i = a.value.indexOf(t) + t.length; a.focus(); a.setSelectionRange(i, i); }', text)
 
 
+def show_side_panel(page, is_open):
+    """Opens or closes the side panel's drawer (it is closed at the start).
+
+    Args:
+        page (Page): the editor's page.
+        is_open (bool): True to open it, False to close it.
+
+    Returns:
+        None: the side panel is open or closed.
+    """
+    button = page.locator('#btn-panel')
+    if button.count() and button.is_visible() and (button.get_attribute('aria-expanded') == 'true') != is_open:
+        button.click()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True)
     ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
@@ -119,10 +134,12 @@ with sync_playwright() as pw:
     page.keyboard.press('ArrowRight')
     page.wait_for_timeout(100)
     check_that(page.locator('#doc li.source').count() == 1, 'moving the cursor in the code frames its block in the preview')
+    show_side_panel(page, True)
     page.click('[data-itab=structure]')
     page.locator('#tree button').nth(1).click()
     check_that(page.evaluate('() => { const t = document.querySelector("#code"); return t.value.slice(t.selectionStart, t.selectionStart + 6); }') == '## Two', 'the outline jumps to the heading')
     page.click('[data-itab=insert]')
+    show_side_panel(page, False)
 
     # --- Task boxes in the preview ---
     set_code(page, '- [ ] first\n- [x] second\n')
@@ -172,6 +189,7 @@ with sync_playwright() as pw:
     # --- Insert ---
     set_code(page, '# Insert\n\nText here.\n')
     set_caret_after(page, 'Text here.')
+    show_side_panel(page, True)
     page.click('[data-ins=table]')
     check_that('Text here.\n\n| Column | Column |\n|--------|--------|' in get_state(page, 'S.code'), 'Insert > Table on its own lines')
     set_caret_after(page, 'Text here.')
@@ -182,6 +200,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(200)
     code = get_state(page, 'S.code')
     check_that('Text[^1] here.' in code and code.rstrip().endswith('[^1]:'), 'Insert > Footnote: the mark at the cursor, the note at the end')
+    show_side_panel(page, False)
 
     # --- My documents, templates ---
     page.click('#btn-new')
@@ -199,6 +218,7 @@ with sync_playwright() as pw:
     check_that('title-picture.jpg' in get_state(page, 'Object.keys(S.assets)'), 'a picture is stored with the document')
     check_that('![title picture](title-picture.jpg)' in get_state(page, 'S.code'), 'and inserted as ![…](name)')
     check_that(page.locator('#doc img[data-md-name="title-picture.jpg"]').count() == 1 and page.evaluate('document.querySelector("#doc img[data-md-name]").src.startsWith("data:image/jpeg")'), 'the picture shows in the preview from the document\'s files')
+    show_side_panel(page, True)
     page.click('[data-itab=pictures]')
     check_that(page.locator('#pics-wrap .picture-card').count() == 1 and 'used 1×' in page.inner_text('#pics-wrap'), 'Pictures tab: the picture with where it is used')
     page.evaluate("() => mdEditor.setCode(mdEditor.state.code + '\\n<img src=\"logo.png\" width=\"40\">\\n')")
@@ -221,6 +241,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     check_that('logo.png' not in get_state(page, 'Object.keys(S.assets)') and page.locator('#doc .md-picture-missing').count() == 1, 'Remove takes the picture away; the preview shows its name in a frame')
     page.click('[data-itab=insert]')
+    show_side_panel(page, False)
 
     # --- ZIP with pictures ---
     with page.expect_download() as d:

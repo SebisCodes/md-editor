@@ -7,22 +7,37 @@
  *   2. put the HTML into the inert content of a <template> and clean its raw HTML
  *      (html-clean.js): nothing loads or runs before it is clean;
  *   3. typeset the math with KaTeX; a formula KaTeX cannot read is listed and shown in red;
- *   4. show the document's own pictures by their relative names and frame the missing ones;
+ *   4. show the document's own pictures by their relative names and frame the missing ones; an
+ *      outside picture address that holds a template placeholder (with a template syntax every
+ *      such address) shows as a placeholder picture and loads nothing; for the example view of a
+ *      template (`references`), an address that does not stand in the code as written shows an
+ *      example picture or a picture of the document, else a placeholder picture, and a link or
+ *      style address of that kind is held back;
+ *      a link whose address holds a placeholder leads to "#" in every view;
  *   5. list links to #anchors that are not there, code blocks that are never closed and table
  *      rows with another number of cells than the header;
- *   6. return the page, the outline, the problems in code order and the number of words.
+ *   6. with a template syntax (?template=), list the placeholder errors; the tags show as their
+ *      text, and a picture or #anchor that holds a placeholder is filled in later;
+ *   7. return the page, the outline, the problems in code order and the number of words.
  *
  * highlight() (markdown-highlight.js) colors the code; the stability test imports it
  * from this file.
  */
 
-import { createParser } from './markdown-parser.js?v=3';
-import { removeUnsafeHtml } from './html-clean.js?v=3';
-import { getLineOffset, ID_PREFIX } from './markdown-places.js?v=2';
+import { createParser } from './markdown-parser.js?v=4';
+import { removeUnsafeHtml } from './html-clean.js?v=4';
+import { getLineOffset, ID_PREFIX } from './markdown-places.js?v=3';
+import { hasTemplatePlaceholder, buildTemplatePicture, checkTemplateSections, escapeTemplateTagsAsKatexText } from './template-tags.js?v=2';
+import { isSectionLine } from './markdown-template.js?v=1';
 
 export { highlight } from './markdown-highlight.js?v=3';
 
-let parser = null;
+/** The parsers by the name of their template syntax ("" for plain Markdown), each made once. */
+const parsers = new Map();
+/** The blocks the example view of a template tells apart, by their token type. */
+const MARKDOWN_BLOCKS = { fence: 'block-code', code_block: 'block-code', math_block: 'math', html_block: 'html', table_open: 'table' };
+/** A declaration of an inline style that loads an address. */
+const STYLE_ADDRESS = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]*))\s*\)/gi;
 
 /**
  * The environment markdown-it fills while it parses (markdown-parser.js).
@@ -36,7 +51,40 @@ let parser = null;
  * @property {object[]} fences - the fenced code blocks.
  * @property {object[]} tables - the tables.
  * @property {number[]} [unclosedMath] - the lines of $$ that are never closed.
+ * @property {?import('./template-tags.js').TemplateSyntax} templateSyntax - the syntax of template placeholders, or null.
  */
+
+/**
+ * Returns the parser of a template syntax, made the first time it is needed. A query that fills a cache.
+ * @param {?import('./template-tags.js').TemplateSyntax} templateSyntax - the template syntax, or null.
+ * @returns {object} the markdown-it instance.
+ */
+function getParser(templateSyntax) {
+    const key = templateSyntax ? templateSyntax.name : '';
+    if (!parsers.has(key)) parsers.set(key, createParser(templateSyntax));
+    return parsers.get(key);
+}
+
+/**
+ * A block of the code the example view of a template tells apart.
+ * @typedef {object} MarkdownBlock
+ * @property {string} kind - "block-code" (a code block), "math" (a math block), "html" (a raw HTML block) or "table".
+ * @property {number} from - its first line, 0-based.
+ * @property {number} to - the line after it.
+ */
+
+/**
+ * Returns the code blocks, math blocks, raw HTML blocks and tables of plain Markdown, as the
+ * parser reads them.
+ * @param {string} code - the Markdown.
+ * @returns {MarkdownBlock[]} the blocks in the order of the code.
+ */
+export function getMarkdownBlocks(code) {
+    const env = { code, starts: getLineStarts(code), math: [], outline: [], links: [], images: [], fences: [], tables: [], templateSyntax: null };
+    return getParser(null).parse(code, env)
+        .filter(token => token.map && MARKDOWN_BLOCKS[token.type])
+        .map(token => ({ kind: MARKDOWN_BLOCKS[token.type], from: token.map[0], to: token.map[1] }));
+}
 
 /**
  * Returns the offsets of the line starts of a text.
@@ -98,23 +146,27 @@ function getCellCount(line) {
 /**
  * Renders the code as a page (see the steps in the header).
  * @param {string} code - the Markdown.
- * @param {object} [options] - assets: the document's pictures by name.
+ * @param {object} [options] - assets: the document's pictures by name; templateSyntax: the syntax of
+ *   template placeholders (template-tags.js), or null for plain Markdown; references: for the
+ *   example view of a template, the check of its addresses (md-examples.js), else null.
  * @returns {import('./state.js').RenderResult} the page, outline, problems and number of words.
  */
-export function render(code, { assets = {} } = {}) {
-    parser ||= createParser();
-    const env = { code, starts: getLineStarts(code), math: [], outline: [], links: [], images: [], fences: [], tables: [] };
-    const html = parser.render(code, env);
+export function render(code, { assets = {}, templateSyntax = null, references = null } = {}) {
+    const env = { code, starts: getLineStarts(code), math: [], outline: [], links: [], images: [], fences: [], tables: [], templateSyntax };
+    const html = getParser(templateSyntax).render(code, env);
     const template = document.createElement('template');
     template.innerHTML = html;
     const root = template.content;
     removeUnsafeHtml(root);
     const problems = [];
     renderMath(root, env, problems);
-    showPictures(root, env, assets, problems);
+    showPictures(root, env, assets, problems, references);
+    if (references) removeFilledReferences(root, references);
+    removePlaceholderLinks(root);
     addAnchorProblems(root, env, problems);
     addFenceProblems(env, problems);
     addTableProblems(env, problems);
+    if (templateSyntax) problems.push(...checkTemplateSections(code, templateSyntax));
     problems.sort((a, b) => a.pos - b.pos);
     const words = (root.textContent.match(/[\p{L}\p{N}]+/gu) || []).length;
     const page = document.createElement('div');
@@ -124,7 +176,8 @@ export function render(code, { assets = {} } = {}) {
 
 /**
  * Typesets the math holders with KaTeX (as text between $ without KaTeX); a formula KaTeX
- * cannot read is listed and shown in red. Lists every $$ that is never closed.
+ * cannot read is listed and shown in red. With a template syntax every tag shows as its text. Lists
+ * every $$ that is never closed.
  * @param {DocumentFragment} root - the cleaned page.
  * @param {RenderEnvironment} env - the render environment.
  * @param {import('./state.js').Problem[]} problems - the problems; added to.
@@ -137,9 +190,10 @@ function renderMath(root, env, problems) {
         if (!math) continue;
         holder.dataset.tex = math.tex;
         if (!window.katex) { holder.textContent = math.display ? `$$${math.tex}$$` : `$${math.tex}$`; continue; }
-        try { holder.innerHTML = window.katex.renderToString(math.tex, { displayMode: math.display, throwOnError: true, strict: 'ignore' }); } catch (e) {
+        const tex = escapeTemplateTagsAsKatexText(math.tex, env.templateSyntax);
+        try { holder.innerHTML = window.katex.renderToString(tex, { displayMode: math.display, throwOnError: true, strict: 'ignore' }); } catch (e) {
             problems.push({ pos: math.pos, kind: 'warn', msg: 'Math: ' + String(e.message || e).replace(/^KaTeX parse error:\s*/, '') });
-            holder.innerHTML = window.katex.renderToString(math.tex, { displayMode: math.display, throwOnError: false, strict: 'ignore' });
+            holder.innerHTML = window.katex.renderToString(tex, { displayMode: math.display, throwOnError: false, strict: 'ignore' });
         }
     }
     for (const line of env.unclosedMath || []) problems.push({ pos: getLineOffset(env, line), kind: 'error', msg: '$$ is never closed - add a line with $$ after the formula' });
@@ -148,17 +202,23 @@ function renderMath(root, env, problems) {
 /**
  * Shows the pictures that a relative name finds among the document's pictures (the code keeps
  * the name); a PDF shows as a framed name, a missing picture as its name in a frame and once in
- * the problems.
+ * the problems. An outside address that holds a template placeholder, and with a template syntax
+ * every address that holds one, shows as a placeholder picture: it is filled in later and loads
+ * nothing. In the example view an address that does not stand in the code as written shows its
+ * example picture or a picture of the document, else a placeholder picture.
  * @param {DocumentFragment} root - the cleaned page.
  * @param {RenderEnvironment} env - the render environment.
  * @param {Object<string, string>} assets - the document's pictures by name.
  * @param {import('./state.js').Problem[]} problems - the problems; added to.
+ * @param {?import('./md-examples.js').ReferenceCheck} references - the check of the example view's addresses, or null.
  * @returns {void}
  */
-function showPictures(root, env, assets, problems) {
+function showPictures(root, env, assets, problems, references) {
     const missing = new Set();
     for (const picture of root.querySelectorAll('img')) {
         const source = picture.getAttribute('src') || '';
+        if (isPlaceholderPicture(source, env)) { picture.src = buildTemplatePicture(getShownAddress(source)); continue; }
+        if (references && source && !references.isLoadable(source)) { showFilledPicture(picture, source, assets, references); continue; }
         if (!source || isOutsideAddress(source)) continue;
         const key = getAssetName(assets, source);
         if (key && /^data:image\//.test(assets[key])) { picture.src = assets[key]; picture.dataset.mdName = key; continue; }
@@ -168,6 +228,95 @@ function showPictures(root, env, assets, problems) {
         missing.add(source);
         problems.push({ pos: getPicturePosition(env, source), kind: 'warn', msg: `Picture "${source}" not found - drag the picture into the editor (or add it in the Pictures tab)` });
     }
+}
+
+/**
+ * Shows a picture of the example view whose address holds filled text: the example picture its
+ * generated name stands for, a picture of the document of that name, else a placeholder picture
+ * with the address as written; nothing is loaded.
+ * @param {HTMLImageElement} picture - the picture.
+ * @param {string} source - its address in the filled page.
+ * @param {Object<string, string>} assets - the document's pictures by name.
+ * @param {import('./md-examples.js').ReferenceCheck} references - the check of the example view's addresses.
+ * @returns {void}
+ */
+function showFilledPicture(picture, source, assets, references) {
+    const example = references.getExamplePicture(source);
+    const key = example ? null : getAssetName(assets, source);
+    picture.src = example || (key && /^data:image\//.test(assets[key]) ? assets[key] : buildTemplatePicture(getShownAddress(source)));
+}
+
+/**
+ * Removes the addresses of the example view that do not stand in the code as written: a link
+ * leads to "#" (a link to an #anchor of the page stays), a style loses the declarations that load
+ * such an address or hold a fill, any other element its src.
+ * @param {DocumentFragment} root - the cleaned page.
+ * @param {import('./md-examples.js').ReferenceCheck} references - the check of the example view's addresses.
+ * @returns {void}
+ */
+function removeFilledReferences(root, references) {
+    for (const link of root.querySelectorAll('a[href]')) if (!isLinkInCode(link, references)) link.setAttribute('href', '#');
+    for (const element of root.querySelectorAll('[src]:not(img)')) if (!references.isLoadable(element.getAttribute('src'))) element.removeAttribute('src');
+    for (const element of root.querySelectorAll('[style]')) {
+        const style = element.getAttribute('style');
+        if (!/url\s*\(/i.test(style) && !references.isFilled(style)) continue;
+        element.setAttribute('style', style.split(';').filter(declaration => isStyleDeclarationInCode(declaration, references)).join(';'));
+    }
+}
+
+/**
+ * Tells whether a link of the example view may keep its address: a link to an #anchor of the page,
+ * an address that stands in the code as written, or an address the parser made of text that
+ * stands in the code (www.example.com becomes http://www.example.com, a mail address mailto:…).
+ * @param {HTMLAnchorElement} link - the link.
+ * @param {import('./md-examples.js').ReferenceCheck} references - the check of the example view's addresses.
+ * @returns {boolean} true when the link keeps its address.
+ */
+function isLinkInCode(link, references) {
+    const href = link.getAttribute('href'), text = link.textContent;
+    if (href.startsWith('#') || references.isLoadable(href)) return true;
+    return Boolean(text) && (href === 'http://' + text || href === 'mailto:' + text) && references.isLoadable(text);
+}
+
+/**
+ * Tells whether a style declaration of the example view may stay: it holds no fill, and every
+ * address it loads stands in the code as written.
+ * @param {string} declaration - one declaration of a style attribute.
+ * @param {import('./md-examples.js').ReferenceCheck} references - the check of the example view's addresses.
+ * @returns {boolean} true when the declaration may stay.
+ */
+function isStyleDeclarationInCode(declaration, references) {
+    return !references.isFilled(declaration) && [...declaration.matchAll(STYLE_ADDRESS)].every(match => references.isLoadable((match[1] ?? match[2] ?? match[3]).trim()));
+}
+
+/**
+ * Lets every link whose address holds a template placeholder lead to "#", in every view and
+ * without the option, so following it requests nothing.
+ * @param {DocumentFragment} root - the cleaned page.
+ * @returns {void}
+ */
+function removePlaceholderLinks(root) {
+    for (const link of root.querySelectorAll('a[href]')) if (hasTemplatePlaceholder(link.getAttribute('href'))) link.setAttribute('href', '#');
+}
+
+/**
+ * Tells whether a picture's address is a placeholder the preview shows as a placeholder picture:
+ * an outside address that holds a placeholder, and with a template syntax every address that holds one.
+ * @param {string} source - the picture's address.
+ * @param {RenderEnvironment} env - the render environment.
+ * @returns {boolean} true for a placeholder picture.
+ */
+function isPlaceholderPicture(source, env) {
+    return hasTemplatePlaceholder(source) && (Boolean(env.templateSyntax) || isOutsideAddress(source));
+}
+
+/**
+ * Returns an address as written: its percent-encoding read back where it can be.
+ * @param {string} source - the address as the parser wrote it.
+ * @returns {string} the address decoded, or as it is.
+ */
+function getShownAddress(source) {
+    try { return decodeURIComponent(source); } catch (e) { return source; }
 }
 
 /**
@@ -198,7 +347,8 @@ function getPicturePosition(env, source) {
 }
 
 /**
- * Lists the links to #anchors that no heading or anchor of the page has.
+ * Lists the links to #anchors that no heading or anchor of the page has. With a template syntax
+ * an anchor that holds a placeholder is filled in later.
  * @param {DocumentFragment} root - the cleaned page.
  * @param {RenderEnvironment} env - the render environment.
  * @param {import('./state.js').Problem[]} problems - the problems; added to.
@@ -207,6 +357,7 @@ function getPicturePosition(env, source) {
 function addAnchorProblems(root, env, problems) {
     const ids = new Set([...root.querySelectorAll('[id]')].map(element => element.id));
     for (const link of env.links) {
+        if (env.templateSyntax && hasTemplatePlaceholder(link.href)) continue;
         let target = link.href.slice(1);
         try { target = decodeURIComponent(target); } catch (e) { /* keep it */ }
         if (target && !ids.has(target.startsWith(ID_PREFIX) ? target : ID_PREFIX + target)) problems.push({ pos: link.pos, kind: 'warn', msg: `The link to "#${target}" has no heading or anchor of that name` });
@@ -230,7 +381,8 @@ function addFenceProblems(env, problems) {
 }
 
 /**
- * Lists the table rows with another number of cells than the header.
+ * Lists the table rows with another number of cells than the header. With a template syntax a
+ * row of section tags alone opens or closes a section and holds no cells.
  * @param {RenderEnvironment} env - the render environment.
  * @param {import('./state.js').Problem[]} problems - the problems; added to.
  * @returns {void}
@@ -246,6 +398,7 @@ function addTableProblems(env, problems) {
         const [first, end] = table.map;
         const headerCells = getCellCount(getLineText(first));
         for (let line = first + 2; line < end; line++) {
+            if (env.templateSyntax && isSectionLine(getLineText(line), env.templateSyntax)) continue;
             const cells = getCellCount(getLineText(line));
             if (cells !== headerCells) problems.push({ pos: getLineOffset(env, line), kind: 'warn', msg: `This table row has ${cells} ${cells === 1 ? 'cell' : 'cells'}, the header has ${headerCells}` });
         }

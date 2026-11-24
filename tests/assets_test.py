@@ -98,12 +98,14 @@ with tempfile.TemporaryDirectory() as d:
             ch = [m for m in log()[n:] if m['type'] == 'mdeditor:change']
             check_that(ch and 'title-picture-2.jpg' in ch[-1].get('assetsChanged', []), 'a new picture is reported as a change')
             # Remove one
+            frame.click('#btn-panel')
             frame.click('[data-itab=pictures]')
             frame.click('[data-pic-del="alt.jpg"]')
             frame.click('#ask-ok')
             page.wait_for_timeout(700)
             ch = [m for m in log()[n:] if m['type'] == 'mdeditor:change']
             check_that(ch and 'alt.jpg' in ch[-1].get('assetsRemoved', []), 'removing a picture is a change too')
+            frame.click('#btn-panel')
             page.evaluate("send({ type: 'mdeditor:get' })")
             page.wait_for_timeout(300)
             g = last('save')

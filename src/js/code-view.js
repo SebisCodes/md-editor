@@ -5,11 +5,12 @@
  */
 
 import { state, areas, ui, LINE_HEIGHT, NARROW_SCREEN } from './state.js?v=2';
-import { highlight } from './markdown.js?v=8';
+import { highlight } from './markdown.js?v=9';
 import { escapeHtml } from './util.js?v=3';
 import { getLineIndex, getLineStartOf } from './text-position.js?v=2';
-import { updateHistoryButtons } from './history.js?v=3';
-import { showSourceMark } from './preview.js?v=3';
+import { updateHistoryButtons } from './history.js?v=4';
+import { showSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=4';
+import { buildHighlightWithTemplateTags, convertTemplateTagsToLetters } from './template-tags.js?v=2';
 
 /** Longer code is shown without highlighting, so typing stays fast. */
 const MAX_HIGHLIGHT_LENGTH = 600000;
@@ -50,7 +51,7 @@ export function startCodeView() {
  */
 export function renderCode() {
     const code = state.code;
-    ui.hl.innerHTML = code.length < MAX_HIGHLIGHT_LENGTH ? highlight(code) + '\n' : escapeHtml(code) + '\n';
+    ui.hl.innerHTML = code.length < MAX_HIGHLIGHT_LENGTH ? highlightCode(code) + '\n' : escapeHtml(code) + '\n';
     renderMarks();
     const lines = code.split('\n').length;
     areas.lineWrap.update(code);
@@ -58,6 +59,17 @@ export function renderCode() {
     const words = state.result ? state.result.words : 0;
     ui.status.textContent = `${lines} lines · ${bytes < KILOBYTE ? bytes + ' B' : (bytes / KILOBYTE).toFixed(1) + ' KB'} · ${words} ${words === 1 ? 'word' : 'words'}`;
     updateHistoryButtons();
+}
+
+/**
+ * Returns the code highlighted; with a template syntax each tag is plain text of the code: the
+ * code is highlighted with the tags read as letters, and each tag is put back as written.
+ * @param {string} code - the code.
+ * @returns {string} the highlighted HTML.
+ */
+function highlightCode(code) {
+    if (!TEMPLATE_SYNTAX) return highlight(code);
+    return buildHighlightWithTemplateTags(highlight(convertTemplateTagsToLetters(code, TEMPLATE_SYNTAX)), TEMPLATE_SYNTAX, code);
 }
 
 /**

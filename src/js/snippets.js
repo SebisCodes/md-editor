@@ -5,8 +5,9 @@
  */
 
 import { state, ui } from './state.js?v=2';
-import { addSnippet, addFootnote } from './code-edit.js?v=3';
-import { getAltText } from './picture-refs.js?v=3';
+import { addSnippet, addFootnote } from './code-edit.js?v=4';
+import { getAltText } from './picture-refs.js?v=4';
+import { getCodeOutline } from './preview-views.js?v=1';
 
 /** Each snippet by key: [text, true for a block snippet]. */
 const SNIPPETS = {
@@ -56,7 +57,7 @@ function getSnippetText(key, snippet) {
     const selection = state.code.slice(ui.ta.selectionStart, ui.ta.selectionEnd);
     if (key === 'link' && !selection) return '[‸Link text](https://)';
     if (key === 'anchor') {
-        const first = state.result?.outline[0];
+        const first = getCodeOutline()[0];
         const anchor = first ? first.id.replace(/^md-/, '') : '';
         return selection ? `[§](#‸${anchor})` : `[‸${first ? first.title : 'Link text'}](#${anchor})`;
     }
