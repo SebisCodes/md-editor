@@ -10,12 +10,12 @@ import { state, areas, ui, PREFIX, getElement, showToast } from './state.js?v=2'
 import { openDialog } from './dialogs.js?v=5';
 import { createZip } from './zip.js?v=4';
 import { saveFile, getSafeName } from './util.js?v=3';
-import { getDataUrlBytes } from './assets.js?v=6';
+import { getDataUrlBytes } from './assets.js?v=7';
 import { getPlainText } from './markdown.js?v=9';
 import { getStandaloneHtml, showPrintDialog } from './export.js?v=6';
-import { renderPreview } from './preview.js?v=6';
+import { renderPreview } from './preview.js?v=7';
 import { getExportPage, getViewTitle } from './preview-views.js?v=1';
-import { stopTextEdit } from './inplace.js?v=6';
+import { stopTextEdit } from './inplace.js?v=7';
 
 /** The localStorage key of the page-break choice: "0" for off. */
 const BREAKS_KEY = PREFIX + '.pagebreaks';

@@ -15,7 +15,7 @@
  * these four names stay.
  */
 
-import { assets } from './assets.js?v=6';
+import { assets } from './assets.js?v=7';
 
 /** The localStorage key of the list; the dialog follows its changes from other tabs. */
 export const LIST = 'mdeditor.files';

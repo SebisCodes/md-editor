@@ -7,15 +7,15 @@
 
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
 import { escapeHtml, saveFile } from './util.js?v=3';
-import { getDataUrlBytes } from './assets.js?v=6';
+import { getDataUrlBytes } from './assets.js?v=7';
 import { getAssetName, isOutsideAddress } from './markdown.js?v=9';
-import { showCodePosition } from './code-view.js?v=6';
-import { showPane } from './layout.js?v=6';
-import { addSnippet } from './code-edit.js?v=6';
-import { addPicture, renamePicture, removePicture } from './pictures.js?v=6';
+import { showCodePosition } from './code-view.js?v=7';
+import { showPane } from './layout.js?v=7';
+import { addSnippet } from './code-edit.js?v=7';
+import { addPicture, renamePicture, removePicture } from './pictures.js?v=7';
 import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=4';
 import { hasTemplatePlaceholder } from './template-tags.js?v=2';
-import { TEMPLATE_SYNTAX } from './preview.js?v=6';
+import { TEMPLATE_SYNTAX } from './preview.js?v=7';
 
 const KILOBYTE = 1024;
 const MEGABYTE = 1024 * 1024;

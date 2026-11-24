@@ -15,9 +15,9 @@
  */
 
 import { state, ui, CHANGED_MEANWHILE, showToast } from './state.js?v=2';
-import { setCode, addPendingHistoryStep } from './history.js?v=6';
-import { showCodePosition } from './code-view.js?v=6';
-import { showSourceMark } from './preview.js?v=6';
+import { setCode, addPendingHistoryStep } from './history.js?v=7';
+import { showCodePosition } from './code-view.js?v=7';
+import { showSourceMark } from './preview.js?v=7';
 import { findCharacterAt, getRangeAtPoint, getCaretOffset } from './page-position.js?v=2';
 import { getRunOffsets, formatTypedText, getRenumberedCode, isInsideMarkup } from './inplace-text.js?v=2';
 

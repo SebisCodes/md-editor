@@ -18,12 +18,12 @@
  */
 
 import { state, ui, NARROW_SCREEN, CHANGED_MEANWHILE, showToast } from './state.js?v=2';
-import { setCode, addPendingHistoryStep } from './history.js?v=6';
-import { showCodePosition } from './code-view.js?v=6';
-import { isTextEditing, stopTextEdit } from './inplace.js?v=6';
-import { showSourceMark } from './preview.js?v=6';
-import { showPane } from './layout.js?v=6';
-import { VIEWER } from './sync.js?v=24';
+import { setCode, addPendingHistoryStep } from './history.js?v=7';
+import { showCodePosition } from './code-view.js?v=7';
+import { isTextEditing, stopTextEdit } from './inplace.js?v=7';
+import { showSourceMark } from './preview.js?v=7';
+import { showPane } from './layout.js?v=7';
+import { VIEWER } from './sync.js?v=25';
 import { getPictureRange, isLinkedPicture, getCutRange, getMovedCode, getRemovedCode } from './picture-code.js?v=3';
 import { PICTURES, startDropLine, hideDropLine, showDropLine, findDropTarget } from './picture-drop.js?v=4';
 import { startPictureRemover } from './picture-remove.js?v=1';

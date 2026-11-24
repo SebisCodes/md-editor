@@ -5,13 +5,13 @@
  */
 
 import { state, areas, ui, AI_DOCUMENT } from './state.js?v=2';
-import { store } from './files.js?v=10';
-import { setCode } from './history.js?v=6';
-import { showCodePosition } from './code-view.js?v=6';
-import { showSourceMark } from './preview.js?v=6';
+import { store } from './files.js?v=11';
+import { setCode } from './history.js?v=7';
+import { showCodePosition } from './code-view.js?v=7';
+import { showSourceMark } from './preview.js?v=7';
 import { getLineIndex, getLinePosition } from './text-position.js?v=2';
-import { openDocument, createDocument } from './documents.js?v=6';
-import { getAppendedCode } from './incoming.js?v=6';
+import { openDocument, createDocument } from './documents.js?v=7';
+import { getAppendedCode } from './incoming.js?v=7';
 import { getCodeOutline } from './preview-views.js?v=1';
 
 /**

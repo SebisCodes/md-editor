@@ -4,13 +4,14 @@
  */
 
 import { state, ui, AI_DOCUMENT, showToast } from './state.js?v=2';
-import { VIEWER } from './sync.js?v=24';
-import { store } from './files.js?v=10';
-import { assets } from './assets.js?v=6';
-import { setCode } from './history.js?v=6';
-import { renderPreview } from './preview.js?v=6';
-import { openDocument, createDocument } from './documents.js?v=6';
-import { stopTextEdit } from './inplace.js?v=6';
+import { VIEWER } from './sync.js?v=25';
+import { store } from './files.js?v=11';
+import { assets } from './assets.js?v=7';
+import { setCode } from './history.js?v=7';
+import { renderPreview } from './preview.js?v=7';
+import { openDocument, createDocument } from './documents.js?v=7';
+import { stopTextEdit } from './inplace.js?v=7';
+import { renderPictures } from './pictures-panel.js?v=7';
 
 /**
  * Which document a link or an agent means.
@@ -102,4 +103,24 @@ async function updatePageDocument(entry, content, pictures, replaceAssets) {
     if (entry.id !== state.fileId) openDocument(entry.id);
     state.assets = await assets.get(entry.id);
     if (content !== state.code) setCode(content); else renderPreview();
+}
+
+/**
+ * Adds files the page sends to its document (sync.js's addAssets): stored with that document,
+ * also while another one is open, its code as it is. While it is open, a text edit in the preview
+ * goes into the code first, then the pictures panel and the preview show them.
+ * @param {string} id - the id of the page's document.
+ * @param {Object<string, string>} files - the files by name, as data URIs.
+ * @returns {Promise<boolean>} true when the files are stored; false when the document is gone or is the user's own.
+ */
+export async function addPageAssets(id, files) {
+    const entry = store.getEntry(id);
+    if (!entry || !entry.page || !store.isInMemory(id)) return false;
+    const all = await assets.merge(id, files);
+    if (state.fileId !== id) return true;
+    stopTextEdit(true);
+    state.assets = all;
+    renderPictures();
+    renderPreview();
+    return true;
 }

@@ -8,8 +8,8 @@ import { state, areas, ui, LINE_HEIGHT, NARROW_SCREEN } from './state.js?v=2';
 import { highlight } from './markdown.js?v=9';
 import { escapeHtml } from './util.js?v=3';
 import { getLineIndex, getLineStartOf } from './text-position.js?v=2';
-import { updateHistoryButtons } from './history.js?v=6';
-import { showSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=6';
+import { updateHistoryButtons } from './history.js?v=7';
+import { showSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=7';
 import { buildHighlightWithTemplateTags, convertTemplateTagsToLetters } from './template-tags.js?v=2';
 
 /** Longer code is shown without highlighting, so typing stays fast. */
