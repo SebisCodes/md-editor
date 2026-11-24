@@ -39,11 +39,13 @@ numbered list is numbered on), **Shift+Enter** inserts a hard line break. **Ctrl
 such as `*` or `_` are escaped so they stay text. Each edit is one step for Undo.
 
 A click on math, a picture or code jumps to its place in the code instead. **Ctrl+click**
-follows a link. A check box of a task list ticks the task in the code.
+follows a link. A check box of a task list ticks the task in the code. A clicked picture shows
+an X at its top right corner: the X, or **Delete**, takes it out of the code in one Undo step,
+and its file stays in the **Pictures** tab. Dragging a picture moves it in the code.
 
 The side panel has **Insert**, **Pictures** and **Outline**. The button at the top right of the
-work area opens it over the preview and closes it again (Escape too); it is closed when the
-editor opens. On a phone it is the view **Edit**. **Insert > New page** sets a page break for
+work area opens it as a column right of the preview, which gets narrower, and closes it again; it is
+closed when the editor opens. On a phone it is the view **Edit**. **Insert > New page** sets a page break for
 printing and PDF; the preview shows it as a dashed line. In **Export**, "Apply page breaks"
 turns them off for a PDF.
 

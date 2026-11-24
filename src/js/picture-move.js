@@ -13,15 +13,20 @@
  *      edge the page scrolls along;
  *   3. pointerup drops it, Escape or a cancelled pointer ends the move without a change; the
  *      click that follows a move is no click on the page.
+ * A click selects a picture; its X or the Delete key removes its code (picture-remove.js).
  * Blocks carry data-md-p … data-md-e, their lines in the code (markdown-parser.js).
  */
 
-import { state, ui, CHANGED_MEANWHILE, showToast } from './state.js?v=2';
-import { setCode, addPendingHistoryStep } from './history.js?v=5';
-import { showCodePosition } from './code-view.js?v=5';
-import { isTextEditing, stopTextEdit } from './inplace.js?v=5';
-import { getPictureRange, isLinkedPicture, getCutRange, getMovedCode } from './picture-code.js?v=2';
-import { PICTURES, startDropLine, hideDropLine, showDropLine, findDropTarget } from './picture-drop.js?v=3';
+import { state, ui, NARROW_SCREEN, CHANGED_MEANWHILE, showToast } from './state.js?v=2';
+import { setCode, addPendingHistoryStep } from './history.js?v=6';
+import { showCodePosition } from './code-view.js?v=6';
+import { isTextEditing, stopTextEdit } from './inplace.js?v=6';
+import { showSourceMark } from './preview.js?v=6';
+import { showPane } from './layout.js?v=6';
+import { VIEWER } from './sync.js?v=24';
+import { getPictureRange, isLinkedPicture, getCutRange, getMovedCode, getRemovedCode } from './picture-code.js?v=3';
+import { PICTURES, startDropLine, hideDropLine, showDropLine, findDropTarget } from './picture-drop.js?v=4';
+import { startPictureRemover } from './picture-remove.js?v=1';
 
 /** How far a mouse moves before the picture follows, in pixels. */
 const MOVE_MIN = 4;
@@ -221,4 +226,57 @@ function stopMove(drop) {
     addPendingHistoryStep();
     setCode(moved.code);
     showCodePosition(moved.from, true, moved.to);
+}
+
+/**
+ * Finds the picture of the page that a clicked element belongs to.
+ * @param {Element} target - the clicked element.
+ * @returns {Element|null} the picture, null when the element is no picture of the page.
+ */
+function findClickedPicture(target) {
+    const picture = target.closest(PICTURES);
+    return picture && ui.doc.contains(picture) && !picture.isContentEditable ? picture : null;
+}
+
+/**
+ * Leads the code to a picture's place, with the focus kept on the page.
+ * @param {Element} picture - the picture.
+ * @param {boolean} openCode - true to show the code on a narrow screen.
+ * @returns {void}
+ */
+function showPictureCode(picture, openCode) {
+    if (openCode) showPane('code');
+    showCodePosition(+picture.dataset.mdP, false);
+    showSourceMark({ scroll: false, always: true });
+}
+
+/**
+ * Removes a picture's code as one undo step, when the page shows the current code.
+ * @param {Element} picture - the picture.
+ * @returns {void}
+ */
+function removePicture(picture) {
+    if (isTextEditing()) stopTextEdit(true);
+    const removed = state.code === state.shownCode && picture.isConnected ? getRemovedCode(picture) : null;
+    if (!removed) { showToast(CHANGED_IN_CODE); return; }
+    addPendingHistoryStep();
+    setCode(removed.code);
+    showCodePosition(removed.at, false);
+}
+
+/**
+ * Starts the selection of pictures on the page with their X and the Delete key.
+ * @returns {void}
+ */
+export function startPictureRemoving() {
+    startPictureRemover({
+        layer: ui.scroller,
+        findPicture: findClickedPicture,
+        getPictureBox: picture => picture.getBoundingClientRect(),
+        showPictureCode,
+        removePicture,
+        getCode: () => state.code,
+        isNarrowScreen: () => NARROW_SCREEN.matches,
+        isEnabled: () => !VIEWER,
+    });
 }

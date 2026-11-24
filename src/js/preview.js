@@ -11,16 +11,17 @@
 
 import { state, areas, ui, NARROW_SCREEN, getElement, getElements, showToast, translate, getClamped } from './state.js?v=2';
 import { renderDocument } from './preview-views.js?v=1';
-import { renderTemplateControls } from './template-panel.js?v=2';
+import { renderTemplateControls } from './template-panel.js?v=3';
 import { escapeHtml } from './util.js?v=3';
-import { setCode, addPendingHistoryStep } from './history.js?v=5';
-import { renderCode, showCodePosition } from './code-view.js?v=5';
-import { renderProblems } from './problems.js?v=5';
-import { renderPictures } from './pictures-panel.js?v=5';
-import { renderOutline } from './outline.js?v=5';
-import { saveToStorage } from './storage.js?v=5';
-import { showPane } from './layout.js?v=5';
-import { isTextEditOpen } from './inplace.js?v=5';
+import { setCode, addPendingHistoryStep } from './history.js?v=6';
+import { renderCode, showCodePosition } from './code-view.js?v=6';
+import { renderProblems } from './problems.js?v=6';
+import { renderPictures } from './pictures-panel.js?v=6';
+import { renderOutline } from './outline.js?v=6';
+import { saveToStorage } from './storage.js?v=6';
+import { showPane } from './layout.js?v=6';
+import { isTextEditOpen } from './inplace.js?v=6';
+import { handlePictureClick } from './picture-remove.js?v=1';
 
 export { TEMPLATE_SYNTAX } from './preview-views.js?v=1';
 
@@ -176,7 +177,8 @@ export function startPreview() {
 
 /**
  * Runs a click on the page: a check box ticks its task, Ctrl+click follows a link, a click on a
- * block shows its place in the code. Text being edited or selected keeps the click (a click handler).
+ * picture selects it (picture-remove.js), a click on a block shows its place in the code. Text
+ * being edited or selected keeps the click (a click handler).
  * @param {MouseEvent} event - the click.
  * @returns {void}
  */
@@ -189,6 +191,7 @@ function handlePreviewClick(event) {
         if (event.ctrlKey || event.metaKey) { openLink(link); return; }
     }
     if (event.target.closest('[contenteditable], .t[data-md-s]') || isTextEditOpen()) return;   // text edited on the page (inplace.js)
+    if (handlePictureClick(event)) return;
     const selection = getSelection();
     if (selection && !selection.isCollapsed && ui.doc.contains(selection.anchorNode)) return;   // the user selects text
     const block = event.target.closest('[data-md-p]');

@@ -5,7 +5,7 @@
  */
 
 import { ui, getClamped } from './state.js?v=2';
-import { getPictureLine } from './picture-code.js?v=2';
+import { getPictureLine } from './picture-code.js?v=3';
 
 /** The pictures of the page that can be moved and dropped on. */
 export const PICTURES = 'img[data-md-p], .md-picture-missing[data-md-p], .md-file[data-md-p]';

@@ -6,9 +6,9 @@
  */
 
 import { state, ui, getElement } from './state.js?v=2';
-import { writeCodeRange } from './code-edit.js?v=5';
-import { addHistoryStep, addPendingHistoryStep } from './history.js?v=5';
-import { renderPreview } from './preview.js?v=5';
+import { writeCodeRange } from './code-edit.js?v=6';
+import { addHistoryStep, addPendingHistoryStep } from './history.js?v=6';
+import { renderPreview } from './preview.js?v=6';
 import { startViewSwitch, showViewSwitch, showViewNote, createPlaceholderBox, getListedPlaceholders } from './template-controls.js?v=2';
 import { TEMPLATE_SYNTAX, getViewMode, setViewMode, isExampleViewFailed, getTemplateExamples } from './preview-views.js?v=1';
 

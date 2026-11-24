@@ -6,9 +6,9 @@
 
 import { TYPING_FIELDS, areas, getElement } from './state.js?v=2';
 import { openDialog } from './dialogs.js?v=5';
-import { undo, redo } from './history.js?v=5';
-import { isNewMenuOpen, setNewMenuOpen } from './documents.js?v=5';
-import { saveDocument, showExportDialog, openPrintDialog } from './export-dialog.js?v=5';
+import { undo, redo } from './history.js?v=6';
+import { isNewMenuOpen, setNewMenuOpen } from './documents.js?v=6';
+import { saveDocument, showExportDialog, openPrintDialog } from './export-dialog.js?v=6';
 
 /**
  * Connects the shortcuts of the page.

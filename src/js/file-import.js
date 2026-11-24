@@ -7,9 +7,9 @@
 
 import { state, ui, TYPING_FIELDS, DEFAULT_NAME, getElement, showToast } from './state.js?v=2';
 import { readAsDataUrl } from './assets.js?v=6';
-import { renderPreview } from './preview.js?v=5';
-import { createDocument } from './documents.js?v=5';
-import { addPicture } from './pictures.js?v=5';
+import { renderPreview } from './preview.js?v=6';
+import { createDocument } from './documents.js?v=6';
+import { addPicture } from './pictures.js?v=6';
 import { readZipEntries, createUnpacker } from './zip-read.js?v=2';
 
 /** The largest text file that is opened, in bytes. */

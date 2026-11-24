@@ -4,9 +4,9 @@
  */
 
 import { state, ui } from './state.js?v=2';
-import { setCode, addHistoryStep, addPendingHistoryStep } from './history.js?v=5';
-import { showCodePosition } from './code-view.js?v=5';
-import { showSourceMark } from './preview.js?v=5';
+import { setCode, addHistoryStep, addPendingHistoryStep } from './history.js?v=6';
+import { showCodePosition } from './code-view.js?v=6';
+import { showSourceMark } from './preview.js?v=6';
 import { getLineStartOf } from './text-position.js?v=2';
 
 /** Where the cursor goes in a snippet. */

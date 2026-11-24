@@ -7,9 +7,9 @@
 
 import { state, areas, ui, getElement, showToast } from './state.js?v=2';
 import { assets } from './assets.js?v=6';
-import { renderPreview } from './preview.js?v=5';
-import { renderPictures } from './pictures-panel.js?v=5';
-import { saveToStorage } from './storage.js?v=5';
+import { renderPreview } from './preview.js?v=6';
+import { renderPictures } from './pictures-panel.js?v=6';
+import { saveToStorage } from './storage.js?v=6';
 
 /** The most undo steps a document keeps. */
 const MAX_HISTORY_STEPS = 300;

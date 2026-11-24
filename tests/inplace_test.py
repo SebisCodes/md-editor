@@ -278,8 +278,8 @@ with sync_playwright() as pw:
     box = pic.bounding_box()
     page.mouse.click(box['x'] + 20, box['y'] + 20)
     page.wait_for_timeout(150)
-    check_that(get_code(page) == PICS and page.evaluate('document.activeElement.id') == 'code'
-          and page.evaluate('document.querySelector("#code").selectionStart') == PICS.index('![Cover]'), 'a click on a picture still goes to its code')
+    check_that(get_code(page) == PICS and page.evaluate('document.activeElement.id') != 'code'
+          and page.evaluate('document.querySelector("#code").selectionStart') == PICS.index('![Cover]'), 'a click on a picture still goes to its code, the keys stay with the page')
     second = page.locator('#doc p', has_text='Second paragraph')
     shown = move_picture(page, pic, second)
     moved = PICS.replace('![Cover](title-picture.jpg)\n\nSecond paragraph with text.\n', 'Second paragraph with text.\n\n![Cover](title-picture.jpg)\n', 1)
@@ -454,6 +454,81 @@ with sync_playwright() as pw:
     check_that(tp.evaluate('mdEditor.state.code') == long_doc and tp.evaluate('document.querySelector("#code").selectionStart') == PICS.index('![Cover]'),
           'a tap on a picture still goes to its code')
     ctx.close()
+
+    # Removing pictures: a click selects a picture, its X or Delete removes its code
+    remove_doc = ('Intro paragraph.\n\n![Cover](title-picture.jpg)\n\nSecond [![Linked](title-picture.jpg)](https://example.com) here.\n\n'
+                  'Text ![Inline](title-picture.jpg) in a line.\n\nLast paragraph.\n')
+    for width in (1440, 390):
+        rctx = browser.new_context(viewport={'width': width, 'height': 900})
+        rp = rctx.new_page()
+        rp.on('pageerror', lambda e: errors.append(str(e)))
+        rp.goto(URL + ('de/' if width == 390 else ''), wait_until='networkidle')
+        rp.wait_for_timeout(600)
+        rp.evaluate('u => { mdEditor.state.assets = { "title-picture.jpg": u }; }', jpg)
+        rp.evaluate('t => mdEditor.setCode(t)', remove_doc)
+        rp.wait_for_timeout(500)
+        if width < 860:
+            rp.click('[data-pane=draw]')
+            rp.wait_for_timeout(200)
+        else:
+            rp.click('#code')
+        tag = f'{width} px: '
+        pictures = rp.locator('#doc img')
+        layout = '() => { const d = document.querySelector("#doc").getBoundingClientRect(); return [...document.querySelectorAll("#doc > *, #doc img")].map(e => { const r = e.getBoundingClientRect(); return [r.x - d.x, r.y - d.y, r.width, r.height].join(); }).join(";") + document.querySelector("#scroller").scrollHeight; }'
+        before = rp.evaluate(layout)
+        pictures.nth(0).click()
+        rp.wait_for_timeout(200)
+        box, x = pictures.nth(0).bounding_box(), rp.locator('.picture-remove').bounding_box()
+        check_that(rp.locator('.picture-outline').is_visible() and x and x['width'] >= 24 and x['height'] >= 24, tag + 'a click on a picture shows its outline and the X')
+        check_that(x and box['x'] < x['x'] and x['x'] + x['width'] <= box['x'] + box['width'] and box['y'] <= x['y'] < box['y'] + 10, tag + 'the X stands at the top right corner inside the picture')
+        check_that(rp.evaluate(layout) == before, tag + 'the X and the outline move nothing on the page')
+        check_that(rp.locator('.picture-remove').get_attribute('title') == ('Bild entfernen' if width == 390 else 'Remove picture'), tag + 'the X is named in the language of the page')
+        check_that(rp.locator('#code').is_visible() != (width < 860), tag + 'the click leads to the code (on a phone the page stays)')
+        rp.keyboard.press('Delete')
+        rp.wait_for_timeout(400)
+        check_that(rp.evaluate('mdEditor.state.code') == remove_doc.replace('![Cover](title-picture.jpg)\n\n', '', 1), tag + 'Delete removes a picture alone in its paragraph with its blank line')
+        rp.keyboard.press('Control+z')
+        rp.wait_for_timeout(400)
+        check_that(rp.evaluate('mdEditor.state.code') == remove_doc, tag + 'one Undo brings the picture back')
+        for n, kind, removed in ((1, 'a picture with its link', remove_doc.replace(' [![Linked](title-picture.jpg)](https://example.com)', '', 1)),
+                                 (2, 'a picture inside a line with one space', remove_doc.replace(' ![Inline](title-picture.jpg)', '', 1))):
+            pictures.nth(n).scroll_into_view_if_needed()
+            pictures.nth(n).click(position={'x': 3, 'y': pictures.nth(n).bounding_box()['height'] - 3})
+            rp.wait_for_timeout(200)
+            rp.click('.picture-remove')
+            rp.wait_for_timeout(400)
+            check_that(rp.evaluate('mdEditor.state.code') == removed, tag + 'the X removes ' + kind)
+            rp.keyboard.press('Control+z')
+            rp.wait_for_timeout(400)
+        pictures.nth(0).scroll_into_view_if_needed()
+        pictures.nth(0).click()
+        rp.wait_for_timeout(200)
+        rp.keyboard.press('Escape')
+        check_that(rp.locator('.picture-remove').is_hidden() and rp.locator('.picture-outline').is_hidden(), tag + 'Escape hides the X')
+        pictures.nth(0).click()
+        rp.wait_for_timeout(200)
+        rp.locator('#doc p', has_text='Last paragraph').dispatch_event('pointerdown')
+        check_that(rp.locator('.picture-remove').is_hidden(), tag + 'a press elsewhere hides the X')
+        if width < 860:
+            pictures.nth(0).click(position={'x': 3, 'y': 3})
+            rp.wait_for_timeout(200)
+            pictures.nth(0).click(position={'x': 3, 'y': 3})
+            rp.wait_for_timeout(200)
+            check_that(rp.locator('#code').is_visible(), tag + 'a tap on the selected picture opens the code')
+        else:
+            pictures.nth(0).click()
+            rp.wait_for_timeout(200)
+            rp.evaluate('() => { const t = document.querySelector("#code"); t.focus(); t.setSelectionRange(0, 0); }')
+            rp.keyboard.press('Delete')
+            rp.wait_for_timeout(300)
+            check_that(rp.evaluate('mdEditor.state.code') == remove_doc[1:], tag + 'Delete in the code edits the code')
+            rp.keyboard.press('Control+z')
+            rp.wait_for_timeout(400)
+            pictures.nth(0).click()
+            rp.wait_for_timeout(200)
+            move_picture(rp, pictures.nth(0), rp.locator('#doc p', has_text='Last paragraph'))
+            check_that(rp.evaluate('mdEditor.state.code').endswith('Last paragraph.\n\n![Cover](title-picture.jpg)\n') and rp.locator('.picture-remove').is_hidden(), tag + 'a selected picture still moves by dragging, and the X goes')
+        rctx.close()
     check_that(not errors, 'no script errors' + (': ' + '; '.join(errors) if errors else ''))
     browser.close()
 

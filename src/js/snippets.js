@@ -5,7 +5,7 @@
  */
 
 import { state, ui } from './state.js?v=2';
-import { addSnippet, addFootnote } from './code-edit.js?v=5';
+import { addSnippet, addFootnote } from './code-edit.js?v=6';
 import { getAltText } from './picture-refs.js?v=4';
 import { getCodeOutline } from './preview-views.js?v=1';
 

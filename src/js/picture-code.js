@@ -1,7 +1,7 @@
 /**
- * The code of a picture that is moved on the page (picture-move.js): where its ![…](…) (or
- * ![…][ref], with a link around it) stands, what leaves the code with it, and the code with
- * the picture at its new place.
+ * The code of a picture that is moved or removed on the page (picture-move.js): where its
+ * ![…](…) (or ![…][ref], with a link around it) stands, what leaves the code with it, and the
+ * code with the picture at its new place or without it.
  *
  * What leaves the code: the whole paragraph or list item when the picture was all of it, the
  * whole line when it stood alone on one, else the picture with a space beside it. At the drop
@@ -125,6 +125,19 @@ export function getCutRange(picture, start, end) {
     if (code[start - 1] === ' ' && /[ \n]|^$/.test(code[end] || '')) return [start - 1, end];
     if (code[end] === ' ') return [start, end + 1];
     return [start, end];
+}
+
+/**
+ * Returns the code without a picture: what leaves the code with it when it moves goes.
+ * @param {HTMLElement} picture - the picture on the page.
+ * @returns {{code: string, at: number}|null} the code without the picture and where the picture stood, null when the code there is no picture.
+ */
+export function getRemovedCode(picture) {
+    const range = getPictureRange(+picture.dataset.mdP, isLinkedPicture(picture));
+    if (!range) return null;
+    let cut = getCutRange(picture, range[0], range[1]);
+    if (cut[0] > range[0] || cut[1] < range[1]) cut = range;
+    return { code: state.code.slice(0, cut[0]) + state.code.slice(cut[1]), at: cut[0] };
 }
 
 /**

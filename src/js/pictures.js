@@ -11,10 +11,10 @@ import { store } from './files.js?v=10';
 import { assets, getFreeName, readAsDataUrl } from './assets.js?v=6';
 import { openConfirmation } from './dialogs.js?v=5';
 import { getAssetName } from './markdown.js?v=9';
-import { setCode } from './history.js?v=5';
-import { renderPreview } from './preview.js?v=5';
-import { renderPictures } from './pictures-panel.js?v=5';
-import { addSnippet } from './code-edit.js?v=5';
+import { setCode } from './history.js?v=6';
+import { renderPreview } from './preview.js?v=6';
+import { renderPictures } from './pictures-panel.js?v=6';
+import { addSnippet } from './code-edit.js?v=6';
 import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=4';
 
 /** The types a picture of the document can have. */
