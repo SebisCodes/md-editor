@@ -6,12 +6,12 @@
 
 import { state, areas, ui, AI_DOCUMENT } from './state.js?v=2';
 import { store } from './files.js?v=10';
-import { setCode } from './history.js?v=4';
-import { showCodePosition } from './code-view.js?v=4';
-import { showSourceMark } from './preview.js?v=4';
+import { setCode } from './history.js?v=5';
+import { showCodePosition } from './code-view.js?v=5';
+import { showSourceMark } from './preview.js?v=5';
 import { getLineIndex, getLinePosition } from './text-position.js?v=2';
-import { openDocument, createDocument } from './documents.js?v=4';
-import { getAppendedCode } from './incoming.js?v=4';
+import { openDocument, createDocument } from './documents.js?v=5';
+import { getAppendedCode } from './incoming.js?v=5';
 import { getCodeOutline } from './preview-views.js?v=1';
 
 /**

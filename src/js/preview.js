@@ -11,16 +11,16 @@
 
 import { state, areas, ui, NARROW_SCREEN, getElement, getElements, showToast, translate, getClamped } from './state.js?v=2';
 import { renderDocument } from './preview-views.js?v=1';
-import { renderTemplateControls } from './template-panel.js?v=1';
+import { renderTemplateControls } from './template-panel.js?v=2';
 import { escapeHtml } from './util.js?v=3';
-import { setCode, addPendingHistoryStep } from './history.js?v=4';
-import { renderCode, showCodePosition } from './code-view.js?v=4';
-import { renderProblems } from './problems.js?v=4';
-import { renderPictures } from './pictures-panel.js?v=4';
-import { renderOutline } from './outline.js?v=4';
-import { saveToStorage } from './storage.js?v=4';
-import { showPane } from './layout.js?v=4';
-import { isTextEditOpen } from './inplace.js?v=4';
+import { setCode, addPendingHistoryStep } from './history.js?v=5';
+import { renderCode, showCodePosition } from './code-view.js?v=5';
+import { renderProblems } from './problems.js?v=5';
+import { renderPictures } from './pictures-panel.js?v=5';
+import { renderOutline } from './outline.js?v=5';
+import { saveToStorage } from './storage.js?v=5';
+import { showPane } from './layout.js?v=5';
+import { isTextEditOpen } from './inplace.js?v=5';
 
 export { TEMPLATE_SYNTAX } from './preview-views.js?v=1';
 

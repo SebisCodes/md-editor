@@ -23,7 +23,7 @@
  * the same module instances: every module imports them with the same ?v=.
  */
 
-import { createI18n } from './i18n.js?v=25';
+import { createI18n } from './i18n.js?v=26';
 import { createWrap } from './wrap.js?v=5';
 import { store } from './files.js?v=10';
 import { assets } from './assets.js?v=6';
@@ -35,31 +35,31 @@ import { START } from './samples.js?v=3';
 import { createAi } from './ai.js?v=10';
 import { createMcp } from './mcp.js?v=4';
 import { state, areas, ui, PREFIX, EDITOR, STORAGE_FULL, showToast, translate } from './state.js?v=2';
-import { getSettings, startStorageSync } from './storage.js?v=4';
-import { setCode, addHistoryStep, undo, redo } from './history.js?v=4';
-import { renderCode, syncScroll, showCodePosition, startCodeView } from './code-view.js?v=4';
-import { renderPreview, showTextSize, startPreview } from './preview.js?v=4';
-import { startInplaceEditing } from './inplace.js?v=4';
-import { startPictureMove } from './picture-move.js?v=4';
-import { startProblems } from './problems.js?v=4';
-import { startCodeInput } from './code-input.js?v=4';
-import { renderInsert, startInsertPanel } from './insert-panel.js?v=4';
-import { startPicturesPanel } from './pictures-panel.js?v=4';
-import { startPictureStorage } from './pictures.js?v=4';
-import { startOutline } from './outline.js?v=4';
-import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=4';
-import { startFileImport } from './file-import.js?v=4';
-import { startKeyboard } from './keyboard.js?v=4';
-import { showSplit, startLayout, startPanelTabs, startDialogs } from './layout.js?v=4';
-import { startExportDialog, openPrintDialog } from './export-dialog.js?v=4';
-import { startTemplateControls, updateTemplateView } from './template-panel.js?v=1';
+import { getSettings, startStorageSync } from './storage.js?v=5';
+import { setCode, addHistoryStep, undo, redo } from './history.js?v=5';
+import { renderCode, syncScroll, showCodePosition, startCodeView } from './code-view.js?v=5';
+import { renderPreview, showTextSize, startPreview } from './preview.js?v=5';
+import { startInplaceEditing } from './inplace.js?v=5';
+import { startPictureMove } from './picture-move.js?v=5';
+import { startProblems } from './problems.js?v=5';
+import { startCodeInput } from './code-input.js?v=5';
+import { renderInsert, startInsertPanel } from './insert-panel.js?v=5';
+import { startPicturesPanel } from './pictures-panel.js?v=5';
+import { startPictureStorage } from './pictures.js?v=5';
+import { startOutline } from './outline.js?v=5';
+import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=5';
+import { startFileImport } from './file-import.js?v=5';
+import { startKeyboard } from './keyboard.js?v=5';
+import { showSplit, startLayout, startPanelTabs, startDialogs } from './layout.js?v=5';
+import { startExportDialog, openPrintDialog } from './export-dialog.js?v=5';
+import { startTemplateControls, updateTemplateView } from './template-panel.js?v=2';
 import { createTemplateExamples } from './template-examples.js?v=2';
 import { getPlainText } from './markdown.js?v=9';
 import { getExportPage } from './preview-views.js?v=1';
-import { receiveDocument, importExternalDocument } from './incoming.js?v=4';
+import { receiveDocument, importExternalDocument } from './incoming.js?v=5';
 import {
     getPromptState, getProblemList, getOutlineList, getFileList, openFileByName, createFile, addMarkdown, updateText, showAgentLine,
-} from './agent-api.js?v=4';
+} from './agent-api.js?v=5';
 
 startEditor();
 

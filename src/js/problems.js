@@ -7,9 +7,9 @@
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
 import { escapeHtml } from './util.js?v=3';
 import { getLineIndex } from './text-position.js?v=2';
-import { showCodePosition } from './code-view.js?v=4';
-import { showSourceMark } from './preview.js?v=4';
-import { showPane } from './layout.js?v=4';
+import { showCodePosition } from './code-view.js?v=5';
+import { showSourceMark } from './preview.js?v=5';
+import { showPane } from './layout.js?v=5';
 
 /** The most problems the list shows. */
 const MAX_LISTED_PROBLEMS = 60;

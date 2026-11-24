@@ -7,9 +7,9 @@
 
 import { state, ui, getElement, getElements, getClamped } from './state.js?v=2';
 import { openDialog } from './dialogs.js?v=5';
-import { saveToStorage } from './storage.js?v=4';
-import { syncScroll } from './code-view.js?v=4';
-import { renderPictures } from './pictures-panel.js?v=4';
+import { saveToStorage } from './storage.js?v=5';
+import { syncScroll } from './code-view.js?v=5';
+import { renderPictures } from './pictures-panel.js?v=5';
 
 /** The smallest and largest share of the width the code takes. */
 const MIN_SPLIT = 0.15;

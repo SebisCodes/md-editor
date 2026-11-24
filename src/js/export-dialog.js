@@ -13,9 +13,9 @@ import { saveFile, getSafeName } from './util.js?v=3';
 import { getDataUrlBytes } from './assets.js?v=6';
 import { getPlainText } from './markdown.js?v=9';
 import { getStandaloneHtml, showPrintDialog } from './export.js?v=6';
-import { renderPreview } from './preview.js?v=4';
+import { renderPreview } from './preview.js?v=5';
 import { getExportPage, getViewTitle } from './preview-views.js?v=1';
-import { stopTextEdit } from './inplace.js?v=4';
+import { stopTextEdit } from './inplace.js?v=5';
 
 /** The localStorage key of the page-break choice: "0" for off. */
 const BREAKS_KEY = PREFIX + '.pagebreaks';
