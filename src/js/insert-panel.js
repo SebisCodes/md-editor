@@ -6,8 +6,8 @@
 
 import { state, ui, getElement, getElements } from './state.js?v=2';
 import { escapeHtml } from './util.js?v=3';
-import { addSnippet, applyMarkSwitch } from './code-edit.js?v=7';
-import { addNamedSnippet, GREEK, GREEK_CHARACTERS, SYMBOLS } from './snippets.js?v=7';
+import { addSnippet, applyMarkSwitch } from './code-edit.js?v=8';
+import { addNamedSnippet, GREEK, GREEK_CHARACTERS, SYMBOLS } from './snippets.js?v=8';
 
 /**
  * Returns a button of the Insert tab.

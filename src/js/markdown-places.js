@@ -120,8 +120,8 @@ function findContentInLine(codeLine, contentLine, cellFrom) {
 
 /**
  * Sets the places in the code on blocks, editable text, links and math; collects fences,
- * tables, #links and pictures for the problems, and gives headings their ids for the outline
- * (a core rule).
+ * tables, #links, pictures, raw HTML and the runs of plain text for the problems, and gives
+ * headings their ids for the outline (a core rule).
  * @param {object} state - markdown-it's core state; env holds code, starts and the lists.
  * @returns {void}
  */
@@ -135,6 +135,7 @@ export function addCodePlaces(state) {
         if (token.type === 'tr_open') { table.row = token.map ? token.map[0] : -1; table.cellCursor = 0; }
         if (token.type === 'fence') env.fences.push(token);
         if (token.type === 'table_open') env.tables.push(token);
+        if (token.type === 'html_block') addHtmlBlockPieces(token, env);
         if (token.type !== 'inline') continue;
         const isCell = /^t[dh]_open$/.test(tokens[i - 1]?.type || '');
         const offsetOf = createInlineOffsetMap(token, isCell, env, table);
@@ -215,6 +216,7 @@ function addInlinePlace(child, token, offsetOf, env) {
     if (child._src !== token.content) return;
     if (child.type === 'text' && child._ps != null) {
         const at = offsetOf(child._ps);
+        if (at != null && code.slice(at, at + child.content.length) === child.content) env.textRuns?.push({ a: at, b: at + child.content.length });
         if (at != null && code.slice(at, at + child.content.length) === child.content && !hasTemplateTagIn(env, at, at + child.content.length)) child.abs = at;
     } else if (child.type === 'text_special' && child.info === 'escape' && child._s != null) {
         const at = offsetOf(child._s);
@@ -231,6 +233,25 @@ function addInlinePlace(child, token, offsetOf, env) {
     if (child.type === 'task_box' && child.boxAt != null) { const at = offsetOf(child.boxAt); child.box = at != null && code[at] === '[' ? at + 1 : ''; }
     if (child.type === 'link_open') { const href = child.attrGet('href') || ''; if (href.startsWith('#')) env.links.push({ href, pos: child.absP ?? blockStart }); }
     if (child.type === 'image') env.images.push({ src: child.attrGet('src') || '', pos: child.absP ?? blockStart });
+    if (child.type === 'html_inline' && child.absP != null && code.startsWith(child.content, child.absP)) env.htmlPieces?.push({ a: child.absP, b: child.absP + child.content.length });
+}
+
+/**
+ * Notes the lines of a raw HTML block that stand in the code as written (after the markers of
+ * lists and quotes), as pieces of raw HTML.
+ * @param {object} token - the html_block token.
+ * @param {object} env - the render environment; htmlPieces is added to.
+ * @returns {void}
+ */
+function addHtmlBlockPieces(token, env) {
+    if (!env.htmlPieces || !token.map) return;
+    token.content.split('\n').forEach((contentLine, i) => {
+        const lineIndex = token.map[0] + i;
+        if (!contentLine || lineIndex >= token.map[1] || lineIndex >= env.starts.length) return;
+        const lineEnd = lineIndex + 1 < env.starts.length ? env.starts[lineIndex + 1] - 1 : env.code.length;
+        const codeLine = env.code.slice(env.starts[lineIndex], lineEnd);
+        if (codeLine.endsWith(contentLine)) env.htmlPieces.push({ a: lineEnd - contentLine.length, b: lineEnd });
+    });
 }
 
 /**

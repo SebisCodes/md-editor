@@ -8,14 +8,14 @@
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
 import { escapeHtml, saveFile } from './util.js?v=3';
 import { getDataUrlBytes } from './assets.js?v=7';
-import { getAssetName, isOutsideAddress } from './markdown.js?v=9';
-import { showCodePosition } from './code-view.js?v=7';
-import { showPane } from './layout.js?v=7';
-import { addSnippet } from './code-edit.js?v=7';
-import { addPicture, renamePicture, removePicture } from './pictures.js?v=7';
-import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=4';
+import { getAssetName, isOutsideAddress } from './markdown.js?v=10';
+import { showCodePosition } from './code-view.js?v=8';
+import { showPane } from './layout.js?v=8';
+import { addSnippet } from './code-edit.js?v=8';
+import { addPicture, renamePicture, removePicture } from './pictures.js?v=8';
+import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=5';
 import { hasTemplatePlaceholder } from './template-tags.js?v=2';
-import { TEMPLATE_SYNTAX } from './preview.js?v=7';
+import { TEMPLATE_SYNTAX } from './preview.js?v=8';
 
 const KILOBYTE = 1024;
 const MEGABYTE = 1024 * 1024;

@@ -18,6 +18,18 @@ from playwright.sync_api import sync_playwright
 URL = os.environ.get('EDITOR_URL', 'http://127.0.0.1:8192/')
 HERE = os.path.dirname(os.path.abspath(__file__))
 failures = []
+# Broken Markdown, the problems it must show as [rule, underlined text], and what is checked.
+EXACT_PLACE_SAMPLES = [
+    ('# Title\n\nA [broken link](http://example.org and text.\n\n![picture](missing.png)\n\n[jump](#nowhere)\n\n```js\nconst a = 1;\n',
+     [['md-link-open', '[broken link](http://example.org and text.'], ['md-picture-missing', '![picture](missing.png)'], ['md-anchor-missing', '[jump](#nowhere)'], ['md-fence-open', '```js']],
+     'a link never closed, a missing picture, a missing anchor and an open fence at their exact ranges'),
+    ('| A | B |\n|---|\n\nMath $a + b and more, costs $5 and $6.\n\n[ref][nowhere] and [ok][def]\n\n[def]: https://example.org\n\n#Title\n',
+     [['md-table-separator', '|---|'], ['md-math-open', '$'], ['md-reference-missing', '[ref][nowhere]'], ['md-heading-space', '#Title']],
+     'a separator with other cells, a $ never closed (a price not), a reference without definition, a heading without space'),
+    ('| A | B |\n|---|---|\n| 1 | 2 | 3 |\n| 4 |\n\n[a](x y)\n\n<div>\nopen html\n\n<p>Hi <b>bold</p>\n\n<span>text\n',
+     [['md-table-row', ' 3 |'], ['md-table-row', '| 4 |'], ['md-link-space', '[a](x y)'], ['never-closed', '<div>'], ['misnested', '</p>'], ['never-closed', '<span>']],
+     'table rows (the surplus cell, the short row), a link with a space, raw HTML never closed and misnested'),
+]
 
 
 def check_that(cond, what):
@@ -119,10 +131,19 @@ with sync_playwright() as pw:
     check_that(any('3 cells, the header has 2' in p for p in probs), 'a table row with more cells than the header is reported')
     check_that(any('never closed' in p for p in probs), 'an unclosed code block is reported')
     lines = page.locator('#code-error .line-number').all_inner_texts()
-    check_that(lines == ['Line 3', 'Line 5', 'Line 9', 'Line 11'], 'problems with their line numbers: ' + str(lines))
+    check_that(lines == ['Line 3, column 1', 'Line 5, column 1', 'Line 9, column 10', 'Line 11, column 1'], 'problems with their lines and columns (a surplus table cell at its column): ' + str(lines))
     page.locator('#code-error [data-prob]').nth(1).click()
     check_that(page.evaluate('document.activeElement.id') == 'code', 'clicking a problem goes to the code')
     check_that(page.evaluate('(() => { const t = document.querySelector("#code"); return t.value.slice(0, t.selectionStart).split("\\n").length; })()') == 5, 'the cursor is on the problem\'s line')
+
+    # --- Exact places ---
+    for code, expected, what in EXACT_PLACE_SAMPLES:
+        set_code(page, code)
+        found = get_state(page, 'S.result.problems.map(p => [p.rule, S.code.slice(p.pos, p.end)])')
+        check_that(all(list(pair) in found for pair in expected) and len(found) == len(expected), f'{what}: {found}')
+    set_code(page, '```html\n<div class="x">a</div>\n```\n\n```css\np { color: red }\n```\n\n```js\nconst a = "s"; // c\n```\n\n```json\n{"a": 1}\n```\n')
+    colored = page.evaluate('() => [...document.querySelectorAll("#hl span")].map(s => s.className + ":" + s.textContent)')
+    check_that(all(item in colored for item in ['k:div', 'a:class', 'a: color', 'k:const', 's:"s"', 'c:// c', 's:"a"', 'e:1']), 'fenced html, css, js and json blocks are colored by their language: ' + str(colored[-12:]))
 
     # --- Code <-> preview ---
     set_code(page, '# One\n\nFirst paragraph with $x^2$ math.\n\n## Two\n\n- item a\n- item b\n')

@@ -12,12 +12,12 @@ import { createFilesDialog } from './files-dialog.js?v=4';
 import {
     state, areas, ui, NARROW_SCREEN, DEFAULT_NAME, STORAGE_FULL, STORAGE_FULL_FIRST, historyByDocument, getElement, getElements, showToast,
 } from './state.js?v=2';
-import { setCode, addHistoryStep, updateHistoryButtons, undo, redo } from './history.js?v=7';
-import { saveToStorage } from './storage.js?v=7';
-import { renderPreview } from './preview.js?v=7';
-import { showCodePosition } from './code-view.js?v=7';
-import { stopTextEdit } from './inplace.js?v=7';
-import { showFilePicker } from './file-import.js?v=7';
+import { setCode, addHistoryStep, updateHistoryButtons, undo, redo } from './history.js?v=8';
+import { saveToStorage } from './storage.js?v=8';
+import { renderPreview } from './preview.js?v=8';
+import { showCodePosition } from './code-view.js?v=8';
+import { stopTextEdit } from './inplace.js?v=8';
+import { showFilePicker } from './file-import.js?v=8';
 
 const newButton = getElement('#btn-new'), newMenu = getElement('#new-menu');
 /** An empty document. */

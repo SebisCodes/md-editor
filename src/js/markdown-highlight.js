@@ -2,10 +2,13 @@
  * Highlighting of the Markdown code: headings, list and quote markers, code blocks and code in
  * the text, math, links and pictures, footnotes, HTML tags and comments, emphasis marks and
  * table pipes, as <span> elements with the classes of the code view (style.css). Every test
- * runs on one line at a time, so a long line stays fast (the stability test).
+ * runs on one line at a time, so a long line stays fast (the stability test). A fenced code block
+ * in a language the HTML editor colors (HTML, XML, SVG, CSS, JavaScript, JSON, TypeScript) or in
+ * Markdown is colored as that language (html-highlight.js), as a whole once its fence closes.
  */
 
 import { escapeHtml } from './util.js?v=3';
+import { highlight as highlightHtml, highlightCss, highlightJavaScript } from './html-highlight.js?v=4';
 
 /** The end of an HTML comment. */
 const COMMENT_END = '-->';
@@ -26,9 +29,22 @@ const INLINE = new RegExp([
 ].join('|'), 'gu');
 
 /**
+ * The highlighting of a language for a fenced code block, by the first word of its info string.
+ * @type {Map<string, function(string): string>}
+ */
+const FENCE_LANGUAGES = new Map([
+    ...['html', 'htm', 'xhtml', 'xml', 'svg'].map(name => [name, highlightHtml]),
+    ['css', code => highlightCss(code)],
+    ...['js', 'javascript', 'mjs', 'cjs', 'jsx', 'json', 'jsonc', 'json5', 'ts', 'typescript'].map(name => [name, highlightJavaScript]),
+    ...['md', 'markdown'].map(name => [name, code => highlight(code)]),
+]);
+
+/**
  * The state of the highlighting between lines.
  * @typedef {object} HighlightState
  * @property {string|null} fence - the marker of the open code block, null outside one.
+ * @property {?function(string): string} fenceLanguage - the highlighting of the open code block's language, null for plain code.
+ * @property {string[]} fenceLines - the lines of the open code block collected for its language.
  * @property {boolean} math - true inside a $$ block.
  * @property {boolean} comment - true inside an HTML comment over several lines.
  */
@@ -93,21 +109,46 @@ function highlightInline(text) {
  * @returns {string} the HTML, one line of it per line of code.
  */
 export function highlight(code) {
-    const highlightState = { fence: null, math: false, comment: false };
-    return code.split('\n').map(line => highlightLine(line, highlightState)).join('\n');
+    const highlightState = { fence: null, fenceLanguage: null, fenceLines: [], math: false, comment: false };
+    const lines = [];
+    for (const line of code.split('\n')) {
+        const html = highlightLine(line, highlightState);
+        if (html !== null) lines.push(html);
+    }
+    if (highlightState.fenceLines.length) lines.push(highlightFenceLines(highlightState));
+    return lines.join('\n');
+}
+
+/**
+ * Returns the collected lines of a code block colored as its language, and empties the collection.
+ * @param {HighlightState} highlightState - the state; its fenceLines are emptied.
+ * @returns {string} the HTML of the lines, one line of it per line of code.
+ */
+function highlightFenceLines(highlightState) {
+    const html = highlightState.fenceLanguage(highlightState.fenceLines.join('\n'));
+    highlightState.fenceLines = [];
+    return html;
 }
 
 /**
  * Returns one line with its highlighting: inside a code block, an HTML comment or a math block,
- * or as a line of its own.
+ * or as a line of its own. A line of a code block in a colored language is collected and comes
+ * back with the closing fence.
  * @param {string} line - the line.
  * @param {HighlightState} highlightState - the state from the lines before; updated.
- * @returns {string} the HTML of the line.
+ * @returns {string|null} the HTML of the line (and of the collected lines before it), null for a collected line.
  */
 function highlightLine(line, highlightState) {
     if (highlightState.fence) {
         const text = line.replace(/^[\s>]*/, '');
-        if (text.startsWith(highlightState.fence) && /^[`~]+\s*$/.test(text)) { highlightState.fence = null; return formatSpan('p', line); }
+        if (text.startsWith(highlightState.fence) && /^[`~]+\s*$/.test(text)) {
+            highlightState.fence = null;
+            const hasLines = highlightState.fenceLanguage !== null && highlightState.fenceLines.length > 0;
+            const block = hasLines ? highlightFenceLines(highlightState) + '\n' : '';
+            highlightState.fenceLanguage = null;
+            return block + formatSpan('p', line);
+        }
+        if (highlightState.fenceLanguage) { highlightState.fenceLines.push(line); return null; }
         return formatSpan('s', line);
     }
     if (highlightState.comment) {
@@ -134,6 +175,7 @@ function highlightBlockStart(line, highlightState) {
     let match;
     if ((match = /^(\s*(?:>\s?)*)(`{3,}|~{3,})(.*)$/.exec(line)) && !(match[2][0] === '`' && match[3].includes('`'))) {
         highlightState.fence = match[2];
+        highlightState.fenceLanguage = /^\s*$/.test(match[1]) ? FENCE_LANGUAGES.get(getFenceLanguage(match[3])) || null : null;
         return formatSpan('p', match[1] + match[2]) + formatSpan('a', match[3]);
     }
     if (/^\s{0,3}\$\$/.test(line)) {
@@ -147,6 +189,15 @@ function highlightBlockStart(line, highlightState) {
     const text = line.trim(), lead = line.length - line.trimStart().length;
     if (lead <= MAX_BLOCK_INDENT && (/^([-*_])(\s*\1){2,}$/.test(text) || /^=+$/.test(text)) || text.includes('-') && text.includes('|') && /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/.test(text)) return formatSpan('p', line);
     return null;
+}
+
+/**
+ * Returns the language of a fenced code block: the first word of its info string in lower case.
+ * @param {string} info - the text after the fence marker ("js", " html {.x}").
+ * @returns {string} the language, "" without one.
+ */
+function getFenceLanguage(info) {
+    return (/^\s*\{?\.?([\w+-]+)/.exec(info) || ['', ''])[1].toLowerCase();
 }
 
 /**

@@ -22,7 +22,7 @@
 
 import { escapeHtml } from './util.js?v=3';
 import { parseInlineMath, parseMathBlock, renderMathHolder } from './markdown-math.js?v=2';
-import { addTaskBoxes, addCodePlaces } from './markdown-places.js?v=3';
+import { addTaskBoxes, addCodePlaces } from './markdown-places.js?v=4';
 import { addTemplateRules } from './markdown-template.js?v=1';
 
 /** How many characters newlines and autolinks may take off the end of pending text. */

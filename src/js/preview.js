@@ -10,20 +10,20 @@
  */
 
 import { state, areas, ui, NARROW_SCREEN, getElement, getElements, showToast, translate, getClamped } from './state.js?v=2';
-import { renderDocument } from './preview-views.js?v=1';
-import { renderTemplateControls } from './template-panel.js?v=4';
+import { renderDocument } from './preview-views.js?v=2';
+import { renderTemplateControls } from './template-panel.js?v=5';
 import { escapeHtml } from './util.js?v=3';
-import { setCode, addPendingHistoryStep } from './history.js?v=7';
-import { renderCode, showCodePosition } from './code-view.js?v=7';
-import { renderProblems } from './problems.js?v=7';
-import { renderPictures } from './pictures-panel.js?v=7';
-import { renderOutline } from './outline.js?v=7';
-import { saveToStorage } from './storage.js?v=7';
-import { showPane } from './layout.js?v=7';
-import { isTextEditOpen } from './inplace.js?v=7';
+import { setCode, addPendingHistoryStep } from './history.js?v=8';
+import { renderCode, showCodePosition } from './code-view.js?v=8';
+import { renderProblems } from './problems.js?v=8';
+import { renderPictures } from './pictures-panel.js?v=8';
+import { renderOutline } from './outline.js?v=8';
+import { saveToStorage } from './storage.js?v=8';
+import { showPane } from './layout.js?v=8';
+import { isTextEditOpen } from './inplace.js?v=8';
 import { handlePictureClick } from './picture-remove.js?v=1';
 
-export { TEMPLATE_SYNTAX } from './preview-views.js?v=1';
+export { TEMPLATE_SYNTAX } from './preview-views.js?v=2';
 
 /** How long the preview waits after typing before it renders, in milliseconds. */
 export const RENDER_DELAY = 220;

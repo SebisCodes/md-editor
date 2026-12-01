@@ -5,9 +5,9 @@
  */
 
 import { state, ui } from './state.js?v=2';
-import { addSnippet, addFootnote } from './code-edit.js?v=7';
-import { getAltText } from './picture-refs.js?v=4';
-import { getCodeOutline } from './preview-views.js?v=1';
+import { addSnippet, addFootnote } from './code-edit.js?v=8';
+import { getAltText } from './picture-refs.js?v=5';
+import { getCodeOutline } from './preview-views.js?v=2';
 
 /** Each snippet by key: [text, true for a block snippet]. */
 const SNIPPETS = {

@@ -13,7 +13,7 @@
 - Edit text in the preview: paragraphs, headings, list items, quotes and table cells that stand in the code as shown; Markdown characters typed there are escaped (\*, \_, \[ …); every edit is one undo step.
 - CommonMark with GitHub's extensions: tables (with alignment), task lists (- [ ] / - [x], clickable in the preview), ~~strikethrough~~, autolinks, footnotes ([^1]); math in $…$ and $$…$$ (KaTeX); headings with GitHub anchors (#my-heading).
 - Raw HTML in the Markdown is shown without scripts, styles, frames, forms, SVG and on… attributes; javascript: links are removed.
-- Problems listed with their line: missing pictures, links to #anchors that are not there, code blocks that are never closed, table rows with another number of cells than the header, math errors.
+- Problems listed with their line and column, the exact place underlined in the code: missing pictures, links to #anchors that are not there, code blocks that are never closed, table rows with another number of cells than the header, a separator line that does not fit its header, a link or picture whose ( is never closed, a reference [text][label] without definition, a $ that starts math and is never closed, a heading without a space after #, raw HTML never closed or misnested, math errors. Fenced code blocks in html, xml, svg, css, js, json or md are colored by their language.
 - Pictures stored with the document, used by ![description](name.png) or <img src="name.png">; a ZIP with a .md and pictures opens as one document.
 - Templates: README, article, meeting notes, checklist.
 - My documents: any number of documents in the browser - open, rename, duplicate, download (.md, or ZIP with pictures) and delete.

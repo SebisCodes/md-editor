@@ -6,13 +6,13 @@
 
 import { state, areas, ui, AI_DOCUMENT } from './state.js?v=2';
 import { store } from './files.js?v=11';
-import { setCode } from './history.js?v=7';
-import { showCodePosition } from './code-view.js?v=7';
-import { showSourceMark } from './preview.js?v=7';
+import { setCode } from './history.js?v=8';
+import { showCodePosition } from './code-view.js?v=8';
+import { showSourceMark } from './preview.js?v=8';
 import { getLineIndex, getLinePosition } from './text-position.js?v=2';
-import { openDocument, createDocument } from './documents.js?v=7';
-import { getAppendedCode } from './incoming.js?v=7';
-import { getCodeOutline } from './preview-views.js?v=1';
+import { openDocument, createDocument } from './documents.js?v=8';
+import { getAppendedCode } from './incoming.js?v=8';
+import { getCodeOutline } from './preview-views.js?v=2';
 
 /**
  * Returns the document for the AI prompt and the agent.

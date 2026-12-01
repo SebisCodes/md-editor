@@ -14,8 +14,9 @@
  *      example picture or a picture of the document, else a placeholder picture, and a link or
  *      style address of that kind is held back;
  *      a link whose address holds a placeholder leads to "#" in every view;
- *   5. list links to #anchors that are not there, code blocks that are never closed and table
- *      rows with another number of cells than the header;
+ *   5. list links to #anchors that are not there, code blocks that are never closed, and the
+ *      problems of markdown-checks.js (raw HTML, tables, links and math left as text, headings
+ *      without space), each with its range in the code;
  *   6. with a template syntax (?template=), list the placeholder errors; the tags show as their
  *      text, and a picture or #anchor that holds a placeholder is filled in later;
  *   7. return the page, the outline, the problems in code order and the number of words.
@@ -24,13 +25,13 @@
  * from this file.
  */
 
-import { createParser } from './markdown-parser.js?v=4';
-import { removeUnsafeHtml } from './html-clean.js?v=4';
-import { getLineOffset, ID_PREFIX } from './markdown-places.js?v=3';
+import { createParser } from './markdown-parser.js?v=5';
+import { removeUnsafeHtml } from './html-clean.js?v=5';
+import { getLineOffset, ID_PREFIX } from './markdown-places.js?v=4';
 import { hasTemplatePlaceholder, buildTemplatePicture, checkTemplateSections, escapeTemplateTagsAsKatexText } from './template-tags.js?v=2';
-import { isSectionLine } from './markdown-template.js?v=1';
+import { addMarkdownProblems } from './markdown-checks.js?v=1';
 
-export { highlight } from './markdown-highlight.js?v=3';
+export { highlight } from './markdown-highlight.js?v=4';
 
 /** The parsers by the name of their template syntax ("" for plain Markdown), each made once. */
 const parsers = new Map();
@@ -51,6 +52,9 @@ const STYLE_ADDRESS = /url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]*))\s*\)/gi;
  * @property {object[]} fences - the fenced code blocks.
  * @property {object[]} tables - the tables.
  * @property {number[]} [unclosedMath] - the lines of $$ that are never closed.
+ * @property {Array<{a: number, b: number}>} htmlPieces - the raw HTML in the code (blocks line by line, inline tags).
+ * @property {Array<{a: number, b: number}>} textRuns - the runs of plain text that stand in the code as written.
+ * @property {Object<string, object>} [references] - the reference definitions by label (markdown-it fills it).
  * @property {?import('./template-tags.js').TemplateSyntax} templateSyntax - the syntax of template placeholders, or null.
  */
 
@@ -80,10 +84,20 @@ function getParser(templateSyntax) {
  * @returns {MarkdownBlock[]} the blocks in the order of the code.
  */
 export function getMarkdownBlocks(code) {
-    const env = { code, starts: getLineStarts(code), math: [], outline: [], links: [], images: [], fences: [], tables: [], templateSyntax: null };
+    const env = createEnvironment(code, null);
     return getParser(null).parse(code, env)
         .filter(token => token.map && MARKDOWN_BLOCKS[token.type])
         .map(token => ({ kind: MARKDOWN_BLOCKS[token.type], from: token.map[0], to: token.map[1] }));
+}
+
+/**
+ * Creates the empty render environment of a code.
+ * @param {string} code - the Markdown.
+ * @param {?import('./template-tags.js').TemplateSyntax} templateSyntax - the template syntax, or null.
+ * @returns {RenderEnvironment} the environment markdown-it fills.
+ */
+function createEnvironment(code, templateSyntax) {
+    return { code, starts: getLineStarts(code), math: [], outline: [], links: [], images: [], fences: [], tables: [], htmlPieces: [], textRuns: [], templateSyntax };
 }
 
 /**
@@ -134,16 +148,6 @@ export function getAssetName(assets, source) {
 }
 
 /**
- * Returns the number of cells in a table row.
- * @param {string} line - the row's line of code.
- * @returns {number} the cells, split at pipes that are not escaped.
- */
-function getCellCount(line) {
-    const row = line.replace(/^\s*(>\s?)*/, '').trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '');
-    return row.split(/(?<!\\)\|/).length;
-}
-
-/**
  * Renders the code as a page (see the steps in the header).
  * @param {string} code - the Markdown.
  * @param {object} [options] - assets: the document's pictures by name; templateSyntax: the syntax of
@@ -152,7 +156,7 @@ function getCellCount(line) {
  * @returns {import('./state.js').RenderResult} the page, outline, problems and number of words.
  */
 export function render(code, { assets = {}, templateSyntax = null, references = null } = {}) {
-    const env = { code, starts: getLineStarts(code), math: [], outline: [], links: [], images: [], fences: [], tables: [], templateSyntax };
+    const env = createEnvironment(code, templateSyntax);
     const html = getParser(templateSyntax).render(code, env);
     const template = document.createElement('template');
     template.innerHTML = html;
@@ -165,7 +169,7 @@ export function render(code, { assets = {}, templateSyntax = null, references = 
     removePlaceholderLinks(root);
     addAnchorProblems(root, env, problems);
     addFenceProblems(env, problems);
-    addTableProblems(env, problems);
+    addMarkdownProblems(env, problems);
     if (templateSyntax) problems.push(...checkTemplateSections(code, templateSyntax));
     problems.sort((a, b) => a.pos - b.pos);
     const words = (root.textContent.match(/[\p{L}\p{N}]+/gu) || []).length;
@@ -192,11 +196,39 @@ function renderMath(root, env, problems) {
         if (!window.katex) { holder.textContent = math.display ? `$$${math.tex}$$` : `$${math.tex}$`; continue; }
         const tex = escapeTemplateTagsAsKatexText(math.tex, env.templateSyntax);
         try { holder.innerHTML = window.katex.renderToString(tex, { displayMode: math.display, throwOnError: true, strict: 'ignore' }); } catch (e) {
-            problems.push({ pos: math.pos, kind: 'warn', msg: 'Math: ' + String(e.message || e).replace(/^KaTeX parse error:\s*/, '') });
+            problems.push({ ...getMathRange(env, math), kind: 'warn', rule: 'md-math', msg: 'Math: ' + String(e.message || e).replace(/^KaTeX parse error:\s*/, '') });
             holder.innerHTML = window.katex.renderToString(tex, { displayMode: math.display, throwOnError: false, strict: 'ignore' });
         }
     }
-    for (const line of env.unclosedMath || []) problems.push({ pos: getLineOffset(env, line), kind: 'error', msg: '$$ is never closed - add a line with $$ after the formula' });
+    for (const line of env.unclosedMath || []) problems.push({ ...getMarkerRange(env, line, '$$'), kind: 'error', rule: 'md-math-block-open', msg: '$$ is never closed - add a line with $$ after the formula' });
+}
+
+/**
+ * Returns the range of a formula in the code: from its opening to its closing $ or $$ when the
+ * code holds it as written, else its start.
+ * @param {RenderEnvironment} env - the render environment.
+ * @param {{tex: string, display: boolean, pos: number}} math - the formula.
+ * @returns {{pos: number, end?: number}} the range.
+ */
+function getMathRange(env, math) {
+    const marker = env.code.startsWith('$$', math.pos) ? '$$' : '$';
+    const written = marker + math.tex + marker;
+    return env.code.startsWith(written, math.pos) ? { pos: math.pos, end: math.pos + written.length } : { pos: math.pos };
+}
+
+/**
+ * Returns the range of a marker (```, ~~~, $$) on a line and the rest of the line after it.
+ * @param {RenderEnvironment} env - the render environment.
+ * @param {number} line - the line, 0-based.
+ * @param {string} marker - the marker.
+ * @returns {{pos: number, end: number}} the range from the marker to the end of the line.
+ */
+function getMarkerRange(env, line, marker) {
+    const lineStart = getLineOffset(env, line);
+    const lineEnd = line + 1 < env.starts.length ? getLineOffset(env, line + 1) - 1 : env.code.length;
+    const text = env.code.slice(lineStart, lineEnd);
+    const at = Math.max(0, text.indexOf(marker));
+    return { pos: lineStart + at, end: lineStart + Math.max(at + marker.length, text.trimEnd().length) };
 }
 
 /**
@@ -226,7 +258,7 @@ function showPictures(root, env, assets, problems, references) {
         setFrameInPlace(picture, isPdf ? 'md-file' : 'md-picture-missing', isPdf ? key : source);
         if (isPdf || missing.has(source)) continue;
         missing.add(source);
-        problems.push({ pos: getPicturePosition(env, source), kind: 'warn', msg: `Picture "${source}" not found - drag the picture into the editor (or add it in the Pictures tab)` });
+        problems.push({ ...getPictureRange(env, source), kind: 'warn', rule: 'md-picture-missing', msg: `Picture "${source}" not found - drag the picture into the editor (or add it in the Pictures tab)` });
     }
 }
 
@@ -335,15 +367,37 @@ function setFrameInPlace(picture, className, text) {
 }
 
 /**
- * Returns where a picture stands in the code: its ![…](…), else its name in an HTML attribute.
+ * Returns where a picture stands in the code: its ![…](…) up to the ")", else its name in an
+ * HTML attribute.
  * @param {RenderEnvironment} env - the render environment.
  * @param {string} source - the picture's address.
- * @returns {number} the offset, 0 when it is not found.
+ * @returns {{pos: number, end?: number}} the range; at 0 without end when it is not found.
  */
-function getPicturePosition(env, source) {
+function getPictureRange(env, source) {
     const reference = env.images.find(image => image.src === source);
-    const inHtml = [`"${source}"`, `'${source}'`, `=${source}`].map(quoted => env.code.indexOf(quoted)).find(k => k >= 0);
-    return reference ? reference.pos : inHtml ?? 0;
+    if (reference) return getBracketedRange(env.code, reference.pos);
+    const inHtml = [`"${source}"`, `'${source}'`, `=${source}`].map(quoted => [quoted, env.code.indexOf(quoted)]).find(([, k]) => k >= 0);
+    return inHtml ? { pos: inHtml[1] + 1, end: inHtml[1] + 1 + source.length } : { pos: 0 };
+}
+
+/**
+ * Returns the range of a link or picture from its start to the ")" that closes its address on
+ * the same line (parentheses inside the address counted, escaped ones skipped).
+ * @param {string} code - the code.
+ * @param {number} pos - where the link or picture starts.
+ * @returns {{pos: number, end?: number}} the range; without end when the ")" is not on the line.
+ */
+function getBracketedRange(code, pos) {
+    const open = code.indexOf('](', pos), lineEnd = code.indexOf('\n', pos);
+    const limit = lineEnd < 0 ? code.length : lineEnd;
+    if (open < 0 || open > limit) return { pos };
+    let depth = 0;
+    for (let index = open + 1; index < limit; index++) {
+        if (code[index] === '\\') { index++; continue; }
+        if (code[index] === '(') depth++;
+        else if (code[index] === ')' && --depth === 0) return { pos, end: index + 1 };
+    }
+    return { pos };
 }
 
 /**
@@ -360,7 +414,7 @@ function addAnchorProblems(root, env, problems) {
         if (env.templateSyntax && hasTemplatePlaceholder(link.href)) continue;
         let target = link.href.slice(1);
         try { target = decodeURIComponent(target); } catch (e) { /* keep it */ }
-        if (target && !ids.has(target.startsWith(ID_PREFIX) ? target : ID_PREFIX + target)) problems.push({ pos: link.pos, kind: 'warn', msg: `The link to "#${target}" has no heading or anchor of that name` });
+        if (target && !ids.has(target.startsWith(ID_PREFIX) ? target : ID_PREFIX + target)) problems.push({ ...getBracketedRange(env.code, env.code[link.pos - 1] === '[' ? link.pos - 1 : link.pos), kind: 'warn', rule: 'md-anchor-missing', msg: `The link to "#${target}" has no heading or anchor of that name` });
     }
 }
 
@@ -376,32 +430,7 @@ function addFenceProblems(env, problems) {
         const text = last > fence.map[0] && last < env.starts.length ? env.code.slice(getLineOffset(env, last), getLineOffset(env, last + 1)).replace(/^[\s>]*/, '').trim() : '';
         const marker = fence.markup[0];
         const closed = text.length >= fence.markup.length && text.split('').every(character => character === marker);
-        if (!closed) problems.push({ pos: getLineOffset(env, fence.map[0]), kind: 'error', msg: `This code block (${fence.markup}) is never closed - add a line with ${fence.markup} after the code` });
-    }
-}
-
-/**
- * Lists the table rows with another number of cells than the header. With a template syntax a
- * row of section tags alone opens or closes a section and holds no cells.
- * @param {RenderEnvironment} env - the render environment.
- * @param {import('./state.js').Problem[]} problems - the problems; added to.
- * @returns {void}
- */
-function addTableProblems(env, problems) {
-    /**
-     * Returns the text of a line of the code.
-     * @param {number} line - the line, 0-based.
-     * @returns {string} the line without its line break.
-     */
-    const getLineText = line => env.code.slice(getLineOffset(env, line), line + 1 < env.starts.length ? getLineOffset(env, line + 1) - 1 : env.code.length);
-    for (const table of env.tables) {
-        const [first, end] = table.map;
-        const headerCells = getCellCount(getLineText(first));
-        for (let line = first + 2; line < end; line++) {
-            if (env.templateSyntax && isSectionLine(getLineText(line), env.templateSyntax)) continue;
-            const cells = getCellCount(getLineText(line));
-            if (cells !== headerCells) problems.push({ pos: getLineOffset(env, line), kind: 'warn', msg: `This table row has ${cells} ${cells === 1 ? 'cell' : 'cells'}, the header has ${headerCells}` });
-        }
+        if (!closed) problems.push({ ...getMarkerRange(env, fence.map[0], fence.markup), kind: 'error', rule: 'md-fence-open', msg: `This code block (${fence.markup}) is never closed - add a line with ${fence.markup} after the code` });
     }
 }
 

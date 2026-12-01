@@ -7,11 +7,11 @@ import { state, ui, AI_DOCUMENT, showToast } from './state.js?v=2';
 import { VIEWER } from './sync.js?v=25';
 import { store } from './files.js?v=11';
 import { assets } from './assets.js?v=7';
-import { setCode } from './history.js?v=7';
-import { renderPreview } from './preview.js?v=7';
-import { openDocument, createDocument } from './documents.js?v=7';
-import { stopTextEdit } from './inplace.js?v=7';
-import { renderPictures } from './pictures-panel.js?v=7';
+import { setCode } from './history.js?v=8';
+import { renderPreview } from './preview.js?v=8';
+import { openDocument, createDocument } from './documents.js?v=8';
+import { stopTextEdit } from './inplace.js?v=8';
+import { renderPictures } from './pictures-panel.js?v=8';
 
 /**
  * Which document a link or an agent means.

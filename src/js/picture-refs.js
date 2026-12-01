@@ -3,7 +3,7 @@
  * code blocks, code in the text and HTML comments; and the alt text a picture gets by default.
  */
 
-import { getAssetName } from './markdown.js?v=9';
+import { getAssetName } from './markdown.js?v=10';
 
 /** Markdown pictures: the name (with or without <…>) and an optional title. */
 const MARKDOWN_PICTURE = /!\[[^\]\n]*\]\(\s*(<?)([^)\s>]+)>?(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g;

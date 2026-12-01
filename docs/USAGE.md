@@ -15,9 +15,14 @@ documents stay there unless you send them somewhere yourself.
 - Raw HTML in the Markdown is shown without scripts, styles, frames, forms, SVG and `on…`
   attributes; `javascript:` links are removed.
 - Code with Markdown highlighting and an outline of the headings.
-- Problems with their line: missing pictures, links to `#anchors` that are not there, code
-  blocks that are never closed, table rows with another number of cells than the header,
-  math errors.
+- Problems with their line and column, the exact place underlined in the code: missing
+  pictures, links to `#anchors` that are not there, code blocks that are never closed, table
+  rows with another number of cells than the header (the surplus cells marked), a separator
+  line that does not fit its header, a link or picture whose `(` is never closed, a reference
+  `[text][label]` without definition, a `$` that starts math and is never closed, a heading
+  without a space after `#`, raw HTML never closed or misnested, math errors.
+- Fenced code blocks in `html`, `xml`, `svg`, `css`, `js`, `json` or `md` are colored by their
+  language.
 - Insert: headings, bold and italic, links, pictures, lists, task lists, tables, quotes,
   code blocks, math, footnotes, horizontal rules.
 - Templates: README, article, meeting notes, checklist.

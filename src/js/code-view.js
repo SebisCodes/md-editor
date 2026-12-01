@@ -5,12 +5,13 @@
  */
 
 import { state, areas, ui, LINE_HEIGHT, NARROW_SCREEN } from './state.js?v=2';
-import { highlight } from './markdown.js?v=9';
+import { highlight } from './markdown.js?v=10';
 import { escapeHtml } from './util.js?v=3';
 import { getLineIndex, getLineStartOf } from './text-position.js?v=2';
-import { updateHistoryButtons } from './history.js?v=7';
-import { showSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=7';
+import { updateHistoryButtons } from './history.js?v=8';
+import { showSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=8';
 import { buildHighlightWithTemplateTags, convertTemplateTagsToLetters } from './template-tags.js?v=2';
+import { buildMarksHtml } from './problem-marks.js?v=1';
 
 /** Longer code is shown without highlighting, so typing stays fast. */
 const MAX_HIGHLIGHT_LENGTH = 600000;
@@ -73,37 +74,13 @@ function highlightCode(code) {
 }
 
 /**
- * Gives the lines with problems a colored background (errors and notes).
+ * Draws the problem marks: a colored background behind each line with a problem and a wavy line
+ * under each problem's exact range.
  * @returns {void}
  */
 function renderMarks() {
-    const code = state.code;
-    let out = '', last = 0;
-    for (const [start, end, className] of getMarkRanges(code)) {
-        if (start < last) continue;
-        out += escapeHtml(code.slice(last, start)) + `<mark class="${className}">` + escapeHtml(code.slice(start, end) || ' ') + '</mark>';
-        last = end;
-    }
-    ui.marks.innerHTML = out + escapeHtml(code.slice(last)) + '\n';
-}
-
-/**
- * Returns the lines with problems, one range per line, in code order.
- * @param {string} code - the code.
- * @returns {Array<[number, number, string]>} start, end and class ("err" or "warn") of each line.
- */
-function getMarkRanges(code) {
-    const ranges = [];
-    const seen = new Set();
-    for (const problem of state.result ? state.result.problems : []) {
-        const lineStart = getLineStartOf(code, problem.pos);
-        if (seen.has(lineStart)) continue;
-        seen.add(lineStart);
-        let lineEnd = code.indexOf('\n', lineStart);
-        if (lineEnd < 0) lineEnd = code.length;
-        ranges.push([lineStart, Math.max(lineEnd, lineStart + 1), problem.kind === 'error' ? 'err' : 'warn']);
-    }
-    return ranges.sort((a, b) => a[0] - b[0]);
+    const problems = (state.result ? state.result.problems : []).map(problem => ({ start: problem.pos, end: problem.end, kind: problem.kind }));
+    ui.marks.innerHTML = buildMarksHtml(state.code, problems);
 }
 
 /**

@@ -8,7 +8,7 @@
  * (markdown-parser.js renames them in raw HTML before the cleaning).
  */
 
-import { ID_PREFIX } from './markdown-places.js?v=3';
+import { ID_PREFIX } from './markdown-places.js?v=4';
 import { hasTemplatePlaceholder } from './template-tags.js?v=2';
 
 const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';

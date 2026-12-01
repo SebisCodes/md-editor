@@ -26,7 +26,7 @@
 
 import { getTemplateTags, escapeKatexText } from './template-tags.js?v=2';
 import { expandTemplate, getCodeOffsetByViewOffset, getCopiedCodeRange } from './template-expansion.js?v=2';
-import { getMarkdownBlocks, getLineStarts } from './markdown.js?v=9';
+import { getMarkdownBlocks, getLineStarts } from './markdown.js?v=10';
 import { getRunOffsets } from './inplace-text.js?v=2';
 import { escapeHtml } from './util.js?v=3';
 

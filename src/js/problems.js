@@ -1,15 +1,15 @@
 /**
- * The list of problems above the code: errors and notes the preview found, each with its line;
- * a click (or Enter) on one shows its place in the code and in the preview. The list can be
+ * The list of problems above the code: errors and notes the preview found, each with its line
+ * and column; a click (or Enter) on one selects its range in the code and shows it in the preview. The list can be
  * hidden and shown again.
  */
 
 import { state, ui, NARROW_SCREEN } from './state.js?v=2';
 import { escapeHtml } from './util.js?v=3';
-import { getLineIndex } from './text-position.js?v=2';
-import { showCodePosition } from './code-view.js?v=7';
-import { showSourceMark } from './preview.js?v=7';
-import { showPane } from './layout.js?v=7';
+import { showCodePosition } from './code-view.js?v=8';
+import { formatProblemPlace, getProblemRange } from './problem-marks.js?v=1';
+import { showSourceMark } from './preview.js?v=8';
+import { showPane } from './layout.js?v=8';
 
 /** The most problems the list shows. */
 const MAX_LISTED_PROBLEMS = 60;
@@ -40,7 +40,7 @@ export function renderProblems() {
  */
 function renderProblemItem(problem, index) {
     const isError = problem.kind === 'error';
-    return `<li class="${isError ? 'err' : 'warn'}"><div class="pr-row" role="button" tabindex="0" data-prob="${index}"><span class="kind">${isError ? '✕' : '!'}</span><span class="line-number">Line ${getLineIndex(problem.pos) + 1}</span><span>${escapeHtml(problem.msg)}</span></div></li>`;
+    return `<li class="${isError ? 'err' : 'warn'}"><div class="pr-row" role="button" tabindex="0" data-prob="${index}"><span class="kind">${isError ? '✕' : '!'}</span><span class="line-number">${formatProblemPlace(state.code, problem.pos)}</span><span>${escapeHtml(problem.msg)}</span></div></li>`;
 }
 
 /**
@@ -67,6 +67,7 @@ function showClickedProblem(event) {
     if (!row) return;
     const problem = state.result.problems[+row.dataset.prob];
     if (NARROW_SCREEN.matches) showPane('code');
-    showCodePosition(problem.pos);
+    const range = getProblemRange(state.code, problem.pos, problem.end);
+    showCodePosition(range.start, true, range.end);
     showSourceMark();
 }
