@@ -17,7 +17,7 @@
  */
 
 import { findTemplateTagAt, getTemplateTags, escapeTemplateTags } from './template-tags.js?v=2';
-import { escapeHtml } from './util.js?v=3';
+import { escapeHtml } from './util.js?v=4';
 
 /** The private-use pairs that stand for << and >> of an angle tag while a destination is read. */
 const DESTINATION_OPEN = '\uE002\uE002';

@@ -88,7 +88,7 @@ def set_caret_after(page, text):
 
 
 def show_side_panel(page, is_open):
-    """Opens or closes the side panel's column (it is closed at the start).
+    """Opens or closes the side panel's column (closed on the first visit, then the remembered choice).
 
     Args:
         page (Page): the editor's page.

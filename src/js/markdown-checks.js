@@ -14,8 +14,8 @@
  *      shown as text) and rows with another number of cells than the header.
  */
 
-import { parse as parseHtml } from './html.js?v=9';
-import { isSectionLine } from './markdown-template.js?v=1';
+import { parse as parseHtml } from './html.js?v=10';
+import { isSectionLine } from './markdown-template.js?v=2';
 import { convertTemplateTagsToBraces } from './template-tags.js?v=2';
 
 /** The problems of the HTML reader that concern raw HTML in Markdown. */

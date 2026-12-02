@@ -1,4 +1,4 @@
-markdown-it.min.js is the browser build of markdown-it 14.1.0. Besides markdown-it itself
+markdown-it.min.js is the browser build of markdown-it 15.0.3. Besides markdown-it itself
 (LICENSE-markdown-it) it contains the libraries markdown-it depends on. Their licenses follow.
 
 ================================================================================

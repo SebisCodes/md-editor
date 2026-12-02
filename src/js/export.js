@@ -3,7 +3,7 @@
  * through the browser's print dialog (for a PDF with selectable text).
  */
 
-import { escapeHtml } from './util.js?v=3';
+import { escapeHtml } from './util.js?v=4';
 
 /** The page style of the document and the folder its addresses are relative to. */
 const DOCUMENT_STYLE = ['css/doc.css', 'css/'];

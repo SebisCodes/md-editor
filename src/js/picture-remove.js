@@ -11,7 +11,9 @@
  *   2. the editor's click handler calls handlePictureClick(): a click on a picture selects it
  *      and leads the code there with the focus kept on the preview;
  *   3. each frame of a selection the outline and the X follow the picture; a picture that left
- *      the page (the preview drawn again) or a change of the code ends the selection;
+ *      the page (the preview drawn again) or a change of the code ends the selection; while a
+ *      picture is selected, isPictureSelected() tells the editor to keep the frame of the code's
+ *      place off the preview;
  *   4. the X, Delete or Backspace remove the picture; Escape or a press elsewhere end the selection.
  */
 
@@ -124,6 +126,17 @@ function selectPicture(picture) {
     selectedCode = parts.getCode();
     cancelAnimationFrame(watchFrame);
     watchSelectedPicture();
+}
+
+/**
+ * Tells whether a picture is selected; the editor keeps the frame of the code's place off the
+ * preview while one is. A picture that left the page or a code changed since its selection ends
+ * the selection at once, so a preview drawn again in the same moment frames the code's place.
+ * @returns {boolean} true while a picture on the page of the unchanged code has the outline and the X.
+ */
+export function isPictureSelected() {
+    if (selected && (!selected.isConnected || parts.getCode() !== selectedCode)) hidePictureRemover();
+    return selected !== null;
 }
 
 /**

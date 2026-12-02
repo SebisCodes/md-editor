@@ -26,9 +26,9 @@
 
 import { getTemplateTags, escapeKatexText } from './template-tags.js?v=2';
 import { expandTemplate, getCodeOffsetByViewOffset, getCopiedCodeRange } from './template-expansion.js?v=2';
-import { getMarkdownBlocks, getLineStarts } from './markdown.js?v=10';
+import { getMarkdownBlocks, getLineStarts } from './markdown.js?v=11';
 import { getRunOffsets } from './inplace-text.js?v=2';
-import { escapeHtml } from './util.js?v=3';
+import { escapeHtml } from './util.js?v=4';
 
 /** What the text of a control line may hold besides its section tags: spaces, quote marks and table pipes. */
 const CONTROL_LINE = /^[\s>|]*$/;

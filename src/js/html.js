@@ -21,7 +21,7 @@
  * reading of the format.
  */
 
-import { VOID, parseTokens, findAttribute, getAttributeValue, getDecodedText } from './html-tokens.js?v=4';
+import { VOID, parseTokens, findAttribute, getAttributeValue, getDecodedText } from './html-tokens.js?v=5';
 import { hasTemplatePlaceholder } from './template-tags.js?v=2';
 
 /** Element names a browser knows. */

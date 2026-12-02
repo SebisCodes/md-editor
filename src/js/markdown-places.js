@@ -7,7 +7,7 @@
  * template tag (markdown-template.js).
  */
 
-import { hasTemplateTagIn } from './markdown-template.js?v=1';
+import { hasTemplateTagIn } from './markdown-template.js?v=2';
 
 /** The prefix of the ids of headings and of ids in raw HTML. */
 export const ID_PREFIX = 'md-';

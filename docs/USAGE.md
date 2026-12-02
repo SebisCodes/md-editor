@@ -21,8 +21,10 @@ documents stay there unless you send them somewhere yourself.
   line that does not fit its header, a link or picture whose `(` is never closed, a reference
   `[text][label]` without definition, a `$` that starts math and is never closed, a heading
   without a space after `#`, raw HTML never closed or misnested, math errors.
-- Fenced code blocks in `html`, `xml`, `svg`, `css`, `js`, `json` or `md` are colored by their
-  language.
+- Fenced code blocks in `html`, `xml`, `svg`, `css`, `js`, `json`, `latex`, `yaml`, `toml`,
+  `csv`, `tsv` or `md` are colored by their language; `latex`, `yaml`, `toml`, `csv` and `tsv`
+  with the colors of the LaTeX, YAML, TOML and CSV editors (a `csv` block is read with commas, a
+  `tsv` block with tabs, the first row as the header).
 - Insert: headings, bold and italic, links, pictures, lists, task lists, tables, quotes,
   code blocks, math, footnotes, horizontal rules.
 - Templates: README, article, meeting notes, checklist.
@@ -49,8 +51,8 @@ an X at its top right corner: the X, or **Delete**, takes it out of the code in 
 and its file stays in the **Pictures** tab. Dragging a picture moves it in the code.
 
 The side panel has **Insert**, **Pictures** and **Outline**. The button at the top right of the
-work area opens it as a column right of the preview, which gets narrower, and closes it again; it is
-closed when the editor opens. On a phone it is the view **Edit**. **Insert > New page** sets a page break for
+work area opens it as a column right of the preview, which gets narrower, and closes it again; the editor
+remembers whether it is open and shows it closed on the first visit. On a phone it is the view **Edit**. **Insert > New page** sets a page break for
 printing and PDF; the preview shows it as a dashed line. In **Export**, "Apply page breaks"
 turns them off for a PDF.
 

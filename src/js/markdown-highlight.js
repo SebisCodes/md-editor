@@ -3,17 +3,25 @@
  * the text, math, links and pictures, footnotes, HTML tags and comments, emphasis marks and
  * table pipes, as <span> elements with the classes of the code view (style.css). Every test
  * runs on one line at a time, so a long line stays fast (the stability test). A fenced code block
- * in a language the HTML editor colors (HTML, XML, SVG, CSS, JavaScript, JSON, TypeScript) or in
- * Markdown is colored as that language (html-highlight.js), as a whole once its fence closes.
+ * is colored as its language by the highlighter that language's own editor uses, as a whole once
+ * its fence closes: HTML, XML, SVG, CSS, JavaScript, JSON and TypeScript (html-highlight.js),
+ * LaTeX (latex-highlight.js), YAML (yaml-highlight.js), TOML (toml-highlight.js), CSV and TSV
+ * (csv-highlight.js), and Markdown.
  */
 
-import { escapeHtml } from './util.js?v=3';
-import { highlight as highlightHtml, highlightCss, highlightJavaScript } from './html-highlight.js?v=4';
+import { escapeHtml, formatSpan } from './highlight-spans.js?v=1';
+import { highlight as highlightHtml, highlightCss, highlightJavaScript } from './html-highlight.js?v=5';
+import { highlightLatex } from './latex-highlight.js?v=1';
+import { highlightYaml } from './yaml-highlight.js?v=1';
+import { highlightToml } from './toml-highlight.js?v=1';
+import { highlightCsv } from './csv-highlight.js?v=1';
 
 /** The end of an HTML comment. */
 const COMMENT_END = '-->';
 /** The most spaces a rule or setext underline may be indented by and stay one (CommonMark). */
 const MAX_BLOCK_INDENT = 3;
+/** The quote character of a fenced CSV or TSV block. */
+const CSV_QUOTE = '"';
 /** The pieces of a line that get a color, in the order they are tried. */
 const INLINE = new RegExp([
     '(`+)[^`\\n]*?\\1',                                       // code
@@ -36,6 +44,11 @@ const FENCE_LANGUAGES = new Map([
     ...['html', 'htm', 'xhtml', 'xml', 'svg'].map(name => [name, highlightHtml]),
     ['css', code => highlightCss(code)],
     ...['js', 'javascript', 'mjs', 'cjs', 'jsx', 'json', 'jsonc', 'json5', 'ts', 'typescript'].map(name => [name, highlightJavaScript]),
+    ...['latex', 'tex'].map(name => [name, highlightLatex]),
+    ...['yaml', 'yml'].map(name => [name, highlightYaml]),
+    ['toml', highlightToml],
+    ['csv', code => highlightCsvBlock(code, ',')],
+    ['tsv', code => highlightCsvBlock(code, '\t')],
     ...['md', 'markdown'].map(name => [name, code => highlight(code)]),
 ]);
 
@@ -50,13 +63,14 @@ const FENCE_LANGUAGES = new Map([
  */
 
 /**
- * Returns a span with a class around escaped text.
- * @param {string} className - the class.
- * @param {string} text - the text.
- * @returns {string} the HTML.
+ * Returns the code of a fenced CSV or TSV block colored as the CSV editor colors it, with the
+ * first row as the header.
+ * @param {string} code - the lines of the block.
+ * @param {string} separator - ',' for CSV, a tab for TSV.
+ * @returns {string} the HTML, one line of it per line of code.
  */
-function formatSpan(className, text) {
-    return `<span class="${className}">${escapeHtml(text)}</span>`;
+function highlightCsvBlock(code, separator) {
+    return highlightCsv(code, 0, code.length, separator, CSV_QUOTE, true);
 }
 
 /**

@@ -4,14 +4,14 @@
  */
 
 import { state, ui, AI_DOCUMENT, showToast } from './state.js?v=2';
-import { VIEWER } from './sync.js?v=25';
-import { store } from './files.js?v=11';
-import { assets } from './assets.js?v=7';
-import { setCode } from './history.js?v=8';
-import { renderPreview } from './preview.js?v=8';
-import { openDocument, createDocument } from './documents.js?v=8';
-import { stopTextEdit } from './inplace.js?v=8';
-import { renderPictures } from './pictures-panel.js?v=8';
+import { VIEWER } from './sync.js?v=26';
+import { store } from './files.js?v=12';
+import { assets } from './assets.js?v=8';
+import { setCode } from './history.js?v=9';
+import { renderPreview } from './preview.js?v=9';
+import { openDocument, createDocument } from './documents.js?v=9';
+import { stopTextEdit } from './inplace.js?v=9';
+import { renderPictures } from './pictures-panel.js?v=9';
 
 /**
  * Which document a link or an agent means.
@@ -106,17 +106,19 @@ async function updatePageDocument(entry, content, pictures, replaceAssets) {
 }
 
 /**
- * Adds files the page sends to its document (sync.js's addAssets): stored with that document,
- * also while another one is open, its code as it is. While it is open, a text edit in the preview
- * goes into the code first, then the pictures panel and the preview show them.
+ * Adds files the page sends to its document and removes files by name (sync.js's mergeAssets):
+ * stored with that document, also while another one is open, its code as it is. While it is open, a
+ * text edit in the preview goes into the code first, then the pictures panel and the preview show
+ * the pictures.
  * @param {string} id - the id of the page's document.
- * @param {Object<string, string>} files - the files by name, as data URIs.
+ * @param {Object<string, string>} added - the files to add by name, as data URIs.
+ * @param {string[]} removed - the names of the files to remove.
  * @returns {Promise<boolean>} true when the files are stored; false when the document is gone or is the user's own.
  */
-export async function addPageAssets(id, files) {
+export async function mergePageAssets(id, added, removed) {
     const entry = store.getEntry(id);
     if (!entry || !entry.page || !store.isInMemory(id)) return false;
-    const all = await assets.merge(id, files);
+    const all = await assets.merge(id, added, removed);
     if (state.fileId !== id) return true;
     stopTextEdit(true);
     state.assets = all;

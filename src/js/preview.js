@@ -10,20 +10,20 @@
  */
 
 import { state, areas, ui, NARROW_SCREEN, getElement, getElements, showToast, translate, getClamped } from './state.js?v=2';
-import { renderDocument } from './preview-views.js?v=2';
-import { renderTemplateControls } from './template-panel.js?v=5';
-import { escapeHtml } from './util.js?v=3';
-import { setCode, addPendingHistoryStep } from './history.js?v=8';
-import { renderCode, showCodePosition } from './code-view.js?v=8';
-import { renderProblems } from './problems.js?v=8';
-import { renderPictures } from './pictures-panel.js?v=8';
-import { renderOutline } from './outline.js?v=8';
-import { saveToStorage } from './storage.js?v=8';
-import { showPane } from './layout.js?v=8';
-import { isTextEditOpen } from './inplace.js?v=8';
-import { handlePictureClick } from './picture-remove.js?v=1';
+import { renderDocument } from './preview-views.js?v=3';
+import { renderTemplateControls } from './template-panel.js?v=6';
+import { escapeHtml } from './util.js?v=4';
+import { setCode, addPendingHistoryStep } from './history.js?v=9';
+import { renderCode, showCodePosition } from './code-view.js?v=9';
+import { renderProblems } from './problems.js?v=9';
+import { renderPictures } from './pictures-panel.js?v=9';
+import { renderOutline } from './outline.js?v=9';
+import { saveToStorage } from './storage.js?v=9';
+import { showPane } from './layout.js?v=9';
+import { isTextEditOpen } from './inplace.js?v=9';
+import { handlePictureClick, isPictureSelected } from './picture-remove.js?v=2';
 
-export { TEMPLATE_SYNTAX } from './preview-views.js?v=2';
+export { TEMPLATE_SYNTAX } from './preview-views.js?v=3';
 
 /** How long the preview waits after typing before it renders, in milliseconds. */
 export const RENDER_DELAY = 220;
@@ -116,16 +116,16 @@ function setTextSize(size) {
 }
 
 /**
- * Frames the block of the preview where the code's cursor is, while the code has the focus.
+ * Frames the block of the preview where the code's cursor is, while the code has the focus;
+ * while a picture is selected its outline is the frame on the preview.
  * @param {object} [options] - scroll: false to leave the preview where it is; always: true to
  *   frame the block also when the code does not have the focus.
  * @returns {void}
  */
 export function showSourceMark({ scroll = true, always = false } = {}) {
-    if (state.lastMark) state.lastMark.classList.remove('source');
-    state.lastMark = null;
+    hideSourceMark();
     const blocks = state.srcEls;
-    if (!blocks.length || (document.activeElement !== ui.ta && !always)) return;
+    if (!blocks.length || isPictureSelected() || (document.activeElement !== ui.ta && !always)) return;
     const block = findBlockAt(blocks, ui.ta.selectionStart);
     if (!block) return;
     block.classList.add('source');
@@ -133,6 +133,15 @@ export function showSourceMark({ scroll = true, always = false } = {}) {
     if (!scroll) return;
     const box = block.getBoundingClientRect(), view = ui.scroller.getBoundingClientRect();
     if (box.bottom < view.top + MARK_TOP_MARGIN || box.top > view.bottom - MARK_BOTTOM_MARGIN) ui.scroller.scrollTop += box.top - view.top - view.height / SCROLL_SHARE;
+}
+
+/**
+ * Removes the frame of the code's place from the preview.
+ * @returns {void}
+ */
+export function hideSourceMark() {
+    if (state.lastMark) state.lastMark.classList.remove('source');
+    state.lastMark = null;
 }
 
 /**

@@ -16,6 +16,10 @@
  * reading of the format, used together by the tree, the highlighting and the edits in place.
  */
 
+import { escapeHtml } from './highlight-spans.js?v=1';
+
+export { escapeHtml } from './highlight-spans.js?v=1';
+
 /** Elements without an end tag. */
 export const VOID = new Set('area base br col embed hr img input link meta param source track wbr keygen'.split(' '));
 /** Elements whose content is text up to their end tag. */
@@ -60,15 +64,6 @@ let entityDecoder = null;
  * @property {boolean} [unclosedRaw] - true for a script, style, textarea … start tag without its end tag.
  * @property {boolean} [quoteOpen] - true for a start tag whose attribute quote is never closed (set by html.js).
  */
-
-/**
- * Returns text with the characters of markup written as entities (&, <, > and ").
- * @param {*} text - the text.
- * @returns {string} the escaped text.
- */
-export function escapeHtml(text) {
-    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 /**
  * Returns typed text as HTML text: the characters that would start markup are entities.

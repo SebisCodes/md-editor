@@ -6,18 +6,18 @@
 
 import { START, TEMPLATES } from './samples.js?v=3';
 import { openConfirmation } from './dialogs.js?v=5';
-import { store } from './files.js?v=11';
-import { assets } from './assets.js?v=7';
-import { createFilesDialog } from './files-dialog.js?v=4';
+import { store } from './files.js?v=12';
+import { assets } from './assets.js?v=8';
+import { createFilesDialog } from './files-dialog.js?v=5';
 import {
     state, areas, ui, NARROW_SCREEN, DEFAULT_NAME, STORAGE_FULL, STORAGE_FULL_FIRST, historyByDocument, getElement, getElements, showToast,
 } from './state.js?v=2';
-import { setCode, addHistoryStep, updateHistoryButtons, undo, redo } from './history.js?v=8';
-import { saveToStorage } from './storage.js?v=8';
-import { renderPreview } from './preview.js?v=8';
-import { showCodePosition } from './code-view.js?v=8';
-import { stopTextEdit } from './inplace.js?v=8';
-import { showFilePicker } from './file-import.js?v=8';
+import { setCode, addHistoryStep, updateHistoryButtons, undo, redo } from './history.js?v=9';
+import { saveToStorage } from './storage.js?v=9';
+import { renderPreview } from './preview.js?v=9';
+import { showCodePosition } from './code-view.js?v=9';
+import { stopTextEdit } from './inplace.js?v=9';
+import { showFilePicker } from './file-import.js?v=9';
 
 const newButton = getElement('#btn-new'), newMenu = getElement('#new-menu');
 /** An empty document. */

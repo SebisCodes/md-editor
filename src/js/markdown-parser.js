@@ -20,10 +20,10 @@
  * placeholders (?template=) are in markdown-template.js.
  */
 
-import { escapeHtml } from './util.js?v=3';
+import { escapeHtml } from './util.js?v=4';
 import { parseInlineMath, parseMathBlock, renderMathHolder } from './markdown-math.js?v=2';
-import { addTaskBoxes, addCodePlaces } from './markdown-places.js?v=4';
-import { addTemplateRules } from './markdown-template.js?v=1';
+import { addTaskBoxes, addCodePlaces } from './markdown-places.js?v=5';
+import { addTemplateRules } from './markdown-template.js?v=2';
 
 /** How many characters newlines and autolinks may take off the end of pending text. */
 const PENDING_TRIM_LIMIT = 12;
@@ -36,6 +36,8 @@ const PENDING_TRIM_LIMIT = 12;
  */
 export function createParser(templateSyntax = null) {
     const parser = window.markdownit({ html: true, linkify: true, typographer: false });
+    // An address without a scheme (claude.ai, www.example.com) becomes a link too.
+    parser.linkify.set({ fuzzyLink: true });
     if (window.markdownitFootnote) parser.use(window.markdownitFootnote);
     // Escapes stay separate tokens, so text can be mapped back to the code.
     parser.core.ruler.disable('text_join');

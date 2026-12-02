@@ -6,10 +6,10 @@
  */
 
 import { state, ui, TYPING_FIELDS, DEFAULT_NAME, getElement, showToast } from './state.js?v=2';
-import { readAsDataUrl } from './assets.js?v=7';
-import { renderPreview } from './preview.js?v=8';
-import { createDocument } from './documents.js?v=8';
-import { addPicture } from './pictures.js?v=8';
+import { readAsDataUrl } from './assets.js?v=8';
+import { renderPreview } from './preview.js?v=9';
+import { createDocument } from './documents.js?v=9';
+import { addPicture } from './pictures.js?v=9';
 import { readZipEntries, createUnpacker } from './zip-read.js?v=2';
 
 /** The largest text file that is opened, in bytes. */
@@ -19,8 +19,8 @@ const MARKDOWN_FILE = /\.(md|markdown|mdown|mkd|txt)$/i;
 const HIDDEN_ENTRY = /(^|\/)(\.|__MACOSX)/;
 /** The .md file a ZIP opens when it has several: a README or index, else the one least deep. */
 const MAIN_ENTRY = /(^|\/)(readme|index)\.md$/i;
-/** The media types of the pictures a ZIP can hold, by extension. */
-const PICTURE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf' };
+/** The media types of the pictures a document keeps, by extension; a ZIP and a page's load bring these. */
+export const PICTURE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf' };
 /** The name a browser gives a pasted picture without a name of its own. */
 const PASTED_NAME = 'image.png';
 

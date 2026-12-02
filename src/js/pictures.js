@@ -7,15 +7,15 @@
  */
 
 import { state, areas, showToast } from './state.js?v=2';
-import { store } from './files.js?v=11';
-import { assets, getFreeName, readAsDataUrl } from './assets.js?v=7';
+import { store } from './files.js?v=12';
+import { assets, getFreeName, readAsDataUrl } from './assets.js?v=8';
 import { openConfirmation } from './dialogs.js?v=5';
-import { getAssetName } from './markdown.js?v=10';
-import { setCode } from './history.js?v=8';
-import { renderPreview } from './preview.js?v=8';
-import { renderPictures } from './pictures-panel.js?v=8';
-import { addSnippet } from './code-edit.js?v=8';
-import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=5';
+import { getAssetName } from './markdown.js?v=11';
+import { setCode } from './history.js?v=9';
+import { renderPreview } from './preview.js?v=9';
+import { renderPictures } from './pictures-panel.js?v=9';
+import { addSnippet } from './code-edit.js?v=9';
+import { getPictureReferences, isReferenceTo, getAltText } from './picture-refs.js?v=6';
 
 /** The types a picture of the document can have. */
 const PICTURE_TYPES = /^(image\/(png|jpeg|gif|webp|svg\+xml)|application\/pdf)$/;

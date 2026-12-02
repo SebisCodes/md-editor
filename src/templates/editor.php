@@ -28,13 +28,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
-<link rel="stylesheet" href="/css/style.css?v=32">
+<link rel="stylesheet" href="/css/style.css?v=33">
 <link rel="stylesheet" href="/css/doc.css?v=7">
-<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=0.16.22">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css?v=0.19.1">
 <script src="/js/lang-menu.js?v=1" defer></script>
 <script src="/js/theme.js?v=9" data-editor-page></script>
-<script src="/vendor/katex/katex.min.js?v=0.16.22" defer></script>
-<script src="/vendor/markdown-it/markdown-it.min.js?v=14.1.0" defer></script>
+<script src="/vendor/katex/katex.min.js?v=0.19.1" defer></script>
+<script src="/vendor/markdown-it/markdown-it.min.js?v=15.0.3" defer></script>
 <script src="/vendor/markdown-it/markdown-it-footnote.min.js?v=4.0.0" defer></script>
 <script type="application/ld+json"><?= get_json_ld('jsonld') ?></script>
 </head>
@@ -331,6 +331,6 @@ addEventListener('message', e =&gt; {
 
 <?php include __DIR__ . '/footer.php'; ?>
 
-<script type="module" src="/js/app.js?v=54"></script>
+<script type="module" src="/js/app.js?v=55"></script>
 </body>
 </html>

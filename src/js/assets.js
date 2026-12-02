@@ -159,16 +159,20 @@ export const assets = {
     },
 
     /**
-     * Adds or replaces several pictures of a document in one write. The set written is the one this
-     * page holds at the moment of writing, so writes that overlap keep each other's pictures. A
-     * command that returns the set as it is once the write is done, as the caller shows it.
+     * Adds or replaces several pictures of a document and removes pictures by name, in one write. The
+     * set written is the one this page holds at the moment of writing, so writes that overlap keep
+     * each other's pictures. A command that returns the set as it is once the write is done, as the
+     * caller shows it.
      * @param {string} id - the document's id.
      * @param {Object<string, string>} added - name -> data URI.
+     * @param {string[]} [removed] - the names to remove.
      * @returns {Promise<Object<string, string>>} all pictures of the document.
      */
-    async merge(id, added) {
+    async merge(id, added, removed = []) {
         await this.get(id);
-        await this.set(id, { ...this.getCached(id), ...added });
+        const merged = { ...this.getCached(id), ...added };
+        for (const name of removed) delete merged[name];
+        await this.set(id, merged);
         return this.getCached(id);
     },
 

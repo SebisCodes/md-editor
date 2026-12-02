@@ -5,7 +5,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 This product bundles the following third-party parts:
 
-markdown-it 14.1.0 (browser build)
+markdown-it 15.0.3 (browser build markdown-it.umd.min.js, saved as markdown-it.min.js)
   Copyright: Vitaly Puzrin, Alex Kocharin
   License: MIT (src/vendor/markdown-it/LICENSE-markdown-it)
   Source: https://github.com/markdown-it/markdown-it
@@ -26,7 +26,7 @@ markdown-it-footnote 4.0.0 (browser build)
   Source: https://github.com/markdown-it/markdown-it-footnote
   Paths: src/vendor/markdown-it/markdown-it-footnote.min.js
 
-KaTeX 0.16.22
+KaTeX 0.19.1
   Copyright: Khan Academy and other contributors
   License: MIT (src/vendor/katex/LICENSE)
   Source: https://katex.org (https://github.com/KaTeX/KaTeX)

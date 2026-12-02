@@ -1,15 +1,15 @@
 /**
  * The layout of the work area: the splitter between code and preview (dragged or moved with the
- * arrow keys, remembered), the views on narrow screens (code, preview, side panel), the side panel
- * (a column on the desktop, closed at the start) and its tabs (Insert, Pictures, Outline), and the
- * close buttons of the dialogs.
+ * arrow keys, remembered), the views on narrow screens (code, preview, side panel), the tabs of
+ * the side panel (Insert, Pictures, Outline; its column is side-panel.js), and the close buttons of
+ * the dialogs.
  */
 
 import { state, ui, getElement, getElements, getClamped } from './state.js?v=2';
 import { openDialog } from './dialogs.js?v=5';
-import { saveToStorage } from './storage.js?v=8';
-import { syncScroll } from './code-view.js?v=8';
-import { renderPictures } from './pictures-panel.js?v=8';
+import { saveToStorage } from './storage.js?v=9';
+import { syncScroll } from './code-view.js?v=9';
+import { renderPictures } from './pictures-panel.js?v=9';
 
 /** The smallest and largest share of the width the code takes. */
 const MIN_SPLIT = 0.15;
@@ -79,25 +79,12 @@ export function showPane(pane) {
 }
 
 /**
- * Opens or closes the side panel's column.
- * @param {boolean} isOpen - true to open it.
- * @returns {void}
- */
-export function showSidePanel(isOpen) {
-    ui.work.dataset.panel = isOpen ? 'open' : 'closed';
-    getElement('#btn-panel').setAttribute('aria-expanded', String(isOpen));
-}
-
-/**
- * Connects the view buttons of narrow screens, the side panel's button and the tabs of the side
- * panel.
+ * Connects the view buttons of narrow screens and the tabs of the side panel.
  * @returns {void}
  */
 export function startPanelTabs() {
     getElements('[data-pane]').forEach(button => button.addEventListener('click', () => showPane(button.dataset.pane)));
     getElements('[data-itab]').forEach(button => button.addEventListener('click', () => showPanelTab(button)));
-    showSidePanel(false);
-    getElement('#btn-panel').addEventListener('click', () => showSidePanel(ui.work.dataset.panel !== 'open'));
 }
 
 /**

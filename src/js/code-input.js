@@ -5,12 +5,12 @@
  */
 
 import { state, areas, ui } from './state.js?v=2';
-import { addHistoryStep, undo, redo } from './history.js?v=8';
-import { renderCode } from './code-view.js?v=8';
-import { startRenderSoon, showSourceMark, RENDER_DELAY } from './preview.js?v=8';
-import { saveToStorage } from './storage.js?v=8';
-import { writeCodeRange, applyMarkSwitch, applyCommentSwitch } from './code-edit.js?v=8';
-import { addNamedSnippet } from './snippets.js?v=8';
+import { addHistoryStep, undo, redo } from './history.js?v=9';
+import { renderCode } from './code-view.js?v=9';
+import { startRenderSoon, showSourceMark, RENDER_DELAY } from './preview.js?v=9';
+import { saveToStorage } from './storage.js?v=9';
+import { writeCodeRange, applyMarkSwitch, applyCommentSwitch } from './code-edit.js?v=9';
+import { addNamedSnippet } from './snippets.js?v=9';
 import { getLineStartOf } from './text-position.js?v=2';
 
 /** Code longer than this renders after a longer pause. */

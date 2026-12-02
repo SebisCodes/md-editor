@@ -5,11 +5,11 @@
  */
 
 import { state, areas, ui, LINE_HEIGHT, NARROW_SCREEN } from './state.js?v=2';
-import { highlight } from './markdown.js?v=10';
-import { escapeHtml } from './util.js?v=3';
+import { highlight } from './markdown.js?v=11';
+import { escapeHtml } from './util.js?v=4';
 import { getLineIndex, getLineStartOf } from './text-position.js?v=2';
-import { updateHistoryButtons } from './history.js?v=8';
-import { showSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=8';
+import { updateHistoryButtons } from './history.js?v=9';
+import { showSourceMark, hideSourceMark, TEMPLATE_SYNTAX } from './preview.js?v=9';
 import { buildHighlightWithTemplateTags, convertTemplateTagsToLetters } from './template-tags.js?v=2';
 import { buildMarksHtml } from './problem-marks.js?v=1';
 
@@ -42,7 +42,7 @@ export function startCodeView() {
     ui.ta.addEventListener('scroll', syncScroll);
     ui.ta.addEventListener('click', () => showSourceMark());
     ui.ta.addEventListener('keyup', event => { if (/Arrow|Home|End|Page/.test(event.key)) showSourceMark(); });
-    ui.ta.addEventListener('blur', () => { if (state.lastMark) state.lastMark.classList.remove('source'); state.lastMark = null; });
+    ui.ta.addEventListener('blur', hideSourceMark);
 }
 
 /**

@@ -25,13 +25,13 @@
  * from this file.
  */
 
-import { createParser } from './markdown-parser.js?v=5';
-import { removeUnsafeHtml } from './html-clean.js?v=5';
-import { getLineOffset, ID_PREFIX } from './markdown-places.js?v=4';
+import { createParser } from './markdown-parser.js?v=6';
+import { removeUnsafeHtml } from './html-clean.js?v=6';
+import { getLineOffset, ID_PREFIX } from './markdown-places.js?v=5';
 import { hasTemplatePlaceholder, buildTemplatePicture, checkTemplateSections, escapeTemplateTagsAsKatexText } from './template-tags.js?v=2';
-import { addMarkdownProblems } from './markdown-checks.js?v=1';
+import { addMarkdownProblems } from './markdown-checks.js?v=2';
 
-export { highlight } from './markdown-highlight.js?v=4';
+export { highlight } from './markdown-highlight.js?v=5';
 
 /** The parsers by the name of their template syntax ("" for plain Markdown), each made once. */
 const parsers = new Map();

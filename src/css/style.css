@@ -652,6 +652,16 @@ html.translate :is(.header, .views, #work, dialog) { visibility: hidden; }
    ========================================================================== */
 
 .hl .k.h { font-weight: 700; }
+/* Fenced CSV and TSV blocks (csv-highlight.js): the header row bold, the columns in six colors in turn. */
+.hl .h { font-weight: 700; }
+.hl .f0 { color: var(--text); }
+.hl .f1 { color: var(--c-tag); }
+.hl .f2 { color: var(--c-value); }
+.hl .f3 { color: var(--c-attr); }
+.hl .f4 { color: var(--c-special); }
+.hl .f5 { color: var(--c-ent); }
+.hl .p.tab { background: var(--mark-sel); border-radius: 2px; }
+.hl .q { color: var(--c-punct); }
 .tool-b, .tool-i, .tool-s { font: 700 15px/1 Georgia, "Times New Roman", serif; }
 .tool-i { font-weight: 400; font-style: italic; }
 .tool-s { font-weight: 400; text-decoration: line-through; }

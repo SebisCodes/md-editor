@@ -9,10 +9,10 @@
  */
 
 import { state, areas, SETTINGS_KEY, showToast } from './state.js?v=2';
-import { store } from './files.js?v=11';
-import { assets } from './assets.js?v=7';
-import { showFileName } from './documents.js?v=8';
-import { setCode } from './history.js?v=8';
+import { store } from './files.js?v=12';
+import { assets } from './assets.js?v=8';
+import { showFileName } from './documents.js?v=9';
+import { setCode } from './history.js?v=9';
 
 /** The message shown when the browser storage is full while a document is stored. */
 const STORAGE_FULL_DOWNLOAD = 'The browser storage is full - download and delete documents under "My documents"';

@@ -18,15 +18,15 @@
  */
 
 import { state, ui, NARROW_SCREEN, CHANGED_MEANWHILE, showToast } from './state.js?v=2';
-import { setCode, addPendingHistoryStep } from './history.js?v=8';
-import { showCodePosition } from './code-view.js?v=8';
-import { isTextEditing, stopTextEdit } from './inplace.js?v=8';
-import { showSourceMark } from './preview.js?v=8';
-import { showPane } from './layout.js?v=8';
-import { VIEWER } from './sync.js?v=25';
+import { setCode, addPendingHistoryStep } from './history.js?v=9';
+import { showCodePosition } from './code-view.js?v=9';
+import { isTextEditing, stopTextEdit } from './inplace.js?v=9';
+import { hideSourceMark } from './preview.js?v=9';
+import { showPane } from './layout.js?v=9';
+import { VIEWER } from './sync.js?v=26';
 import { getPictureRange, isLinkedPicture, getCutRange, getMovedCode, getRemovedCode } from './picture-code.js?v=3';
 import { PICTURES, startDropLine, hideDropLine, showDropLine, findDropTarget } from './picture-drop.js?v=4';
-import { startPictureRemover } from './picture-remove.js?v=1';
+import { startPictureRemover } from './picture-remove.js?v=2';
 
 /** How far a mouse moves before the picture follows, in pixels. */
 const MOVE_MIN = 4;
@@ -239,7 +239,8 @@ function findClickedPicture(target) {
 }
 
 /**
- * Leads the code to a picture's place, with the focus kept on the page.
+ * Leads the code to a picture's place, with the focus kept on the page; the picture's outline is
+ * the one frame on the preview while it is selected.
  * @param {Element} picture - the picture.
  * @param {boolean} openCode - true to show the code on a narrow screen.
  * @returns {void}
@@ -247,7 +248,7 @@ function findClickedPicture(target) {
 function showPictureCode(picture, openCode) {
     if (openCode) showPane('code');
     showCodePosition(+picture.dataset.mdP, false);
-    showSourceMark({ scroll: false, always: true });
+    hideSourceMark();
 }
 
 /**

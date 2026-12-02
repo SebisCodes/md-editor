@@ -23,43 +23,44 @@
  * the same module instances: every module imports them with the same ?v=.
  */
 
-import { createI18n } from './i18n.js?v=29';
+import { createI18n } from './i18n.js?v=30';
 import { createWrap } from './wrap.js?v=5';
-import { store } from './files.js?v=11';
-import { assets } from './assets.js?v=7';
-import { createSync, VIEWER } from './sync.js?v=25';
+import { store } from './files.js?v=12';
+import { assets } from './assets.js?v=8';
+import { createSync, VIEWER } from './sync.js?v=26';
 import { createAiStatus } from './aistatus.js?v=9';
 import './export-menu.js?v=6';
-import { startConvert } from './convert-to.js?v=16';
+import { startConvert } from './convert-to.js?v=17';
 import { START } from './samples.js?v=3';
 import { createAi } from './ai.js?v=10';
 import { createMcp } from './mcp.js?v=4';
 import { state, areas, ui, PREFIX, EDITOR, STORAGE_FULL, showToast, translate } from './state.js?v=2';
-import { getSettings, startStorageSync } from './storage.js?v=8';
-import { setCode, addHistoryStep, undo, redo } from './history.js?v=8';
-import { renderCode, syncScroll, showCodePosition, startCodeView } from './code-view.js?v=8';
-import { renderPreview, showTextSize, startPreview } from './preview.js?v=8';
-import { startInplaceEditing } from './inplace.js?v=8';
-import { startPictureMove, startPictureRemoving } from './picture-move.js?v=8';
-import { startProblems } from './problems.js?v=8';
-import { startCodeInput } from './code-input.js?v=8';
-import { renderInsert, startInsertPanel } from './insert-panel.js?v=8';
-import { startPicturesPanel } from './pictures-panel.js?v=8';
-import { startPictureStorage } from './pictures.js?v=8';
-import { startOutline } from './outline.js?v=8';
-import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=8';
-import { startFileImport } from './file-import.js?v=8';
-import { startKeyboard } from './keyboard.js?v=8';
-import { showSplit, startLayout, startPanelTabs, startDialogs } from './layout.js?v=8';
-import { startExportDialog, openPrintDialog } from './export-dialog.js?v=8';
-import { startTemplateControls, updateTemplateView } from './template-panel.js?v=5';
+import { getSettings, startStorageSync } from './storage.js?v=9';
+import { setCode, addHistoryStep, undo, redo } from './history.js?v=9';
+import { renderCode, syncScroll, showCodePosition, startCodeView } from './code-view.js?v=9';
+import { renderPreview, showTextSize, startPreview } from './preview.js?v=9';
+import { startInplaceEditing } from './inplace.js?v=9';
+import { startPictureMove, startPictureRemoving } from './picture-move.js?v=9';
+import { startProblems } from './problems.js?v=9';
+import { startCodeInput } from './code-input.js?v=9';
+import { renderInsert, startInsertPanel } from './insert-panel.js?v=9';
+import { startPicturesPanel } from './pictures-panel.js?v=9';
+import { startPictureStorage } from './pictures.js?v=9';
+import { startOutline } from './outline.js?v=9';
+import { showFileName, openDocument, createDocumentsDialog, startDocumentButtons } from './documents.js?v=9';
+import { startFileImport, PICTURE_TYPES } from './file-import.js?v=9';
+import { startKeyboard } from './keyboard.js?v=9';
+import { showSplit, startLayout, startPanelTabs, startDialogs } from './layout.js?v=9';
+import { startSidePanel } from './side-panel.js?v=1';
+import { startExportDialog, openPrintDialog } from './export-dialog.js?v=9';
+import { startTemplateControls, updateTemplateView } from './template-panel.js?v=6';
 import { createTemplateExamples } from './template-examples.js?v=2';
-import { getPlainText } from './markdown.js?v=10';
-import { getExportPage } from './preview-views.js?v=2';
-import { receiveDocument, importExternalDocument, addPageAssets } from './incoming.js?v=8';
+import { getPlainText } from './markdown.js?v=11';
+import { getExportPage } from './preview-views.js?v=3';
+import { receiveDocument, importExternalDocument, mergePageAssets } from './incoming.js?v=9';
 import {
     getPromptState, getProblemList, getOutlineList, getFileList, openFileByName, createFile, addMarkdown, updateText, showAgentLine,
-} from './agent-api.js?v=8';
+} from './agent-api.js?v=9';
 
 startEditor();
 
@@ -112,6 +113,7 @@ function connectAreas() {
     startKeyboard();
     startLayout();
     startPanelTabs();
+    startSidePanel({ prefix: PREFIX });
     startExportDialog();
     startDialogs();
     startTemplateControls();
@@ -218,7 +220,8 @@ function createSyncEditor() {
         prefix: PREFIX, editor: EDITOR, word: 'document', files: true,
         current: () => ({ id: state.fileId, name: state.name, content: state.code, assets: state.assets }),
         load: importExternalDocument,
-        addAssets: addPageAssets,
+        mergeAssets: mergePageAssets,
+        fileTypes: PICTURE_TYPES,
         toast: showToast,
         hookFor: id => store.getEntry(id)?.hook || null,
         setHookFor: (id, hook) => { try { store.setEntryFields(id, { hook }); } catch (e) { showToast(STORAGE_FULL); } },
